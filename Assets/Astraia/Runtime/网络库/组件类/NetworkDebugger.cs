@@ -20,7 +20,7 @@ namespace Astraia.Net
     {
         private static readonly Dictionary<Window, IWindow> Windows = new Dictionary<Window, IWindow>();
         private static readonly Dictionary<LogType, Log> Logs = new Dictionary<LogType, Log>();
-        private static readonly List<LogData> Queue = new List<LogData>();
+        private static readonly List<LogData> Infos = new List<LogData>();
         private static Font Font;
         private static Rect Rect;
         private static Vector2 Size;
@@ -69,7 +69,7 @@ namespace Astraia.Net
         protected override void OnDestroy()
         {
             Logs.Clear();
-            Queue.Clear();
+            Infos.Clear();
             base.OnDestroy();
         }
 
@@ -145,16 +145,16 @@ namespace Astraia.Net
             Windows[button].Execute(button != copied);
         }
 
-        private void LogReceive(string message, string stackTrace, LogType logType)
+        private void LogReceive(string message, string stackTrace, LogType index)
         {
-            if (Queue.Count >= 300)
+            if (Infos.Count >= 300)
             {
-                Logs[Queue[0]].Count--;
-                Queue.RemoveAt(0);
+                Logs[Infos[0]].Count--;
+                Infos.RemoveAt(0);
             }
 
-            Logs[logType].Count++;
-            Queue.Add(new LogData(message, stackTrace, logType));
+            Logs[index].Count++;
+            Infos.Add(new LogData(message, stackTrace, index));
             foreach (var item in Logs.Values.Reverse())
             {
                 if (item.Count > 0)
@@ -165,107 +165,40 @@ namespace Astraia.Net
             }
         }
 
-        private static void Rebuild(Dictionary<string, List<IPool>> pools, IEnumerable<IPool> items, string message)
+        private static void Repaint(IEnumerable<IPool> poolData, string message)
         {
-            foreach (var pool in pools)
+            foreach (var pools in poolData.GroupBy(x => x.Type.Assembly))
             {
-                pool.Value.Clear();
-            }
-
-            foreach (var item in items)
-            {
-                var assembly = "{0} - {1}".Format(item.Type.Assembly.GetName().Name, message);
-                if (!pools.TryGetValue(assembly, out var pool))
-                {
-                    pool = new List<IPool>();
-                    pools.Add(assembly, pool);
-                }
-
-                pool.Add(new PoolData(item));
-            }
-        }
-
-        private static void Repaint(Dictionary<string, List<IPool>> poolData, string message)
-        {
-            foreach (var pool in poolData)
-            {
-                pool.Value.Sort(Comparison);
                 GUILayout.BeginVertical("Box");
-                GUILayout.Label(pool.Key.Align(50) + message, GUILayout.Height(20));
-                foreach (var data in pool.Value)
+                GUILayout.Label(pools.Key.GetName().Name.Align(50) + message, GUILayout.Height(20));
+                foreach (var pool in pools)
                 {
-                    var reason = data.Path.IsNullOrEmpty() ? data.Type.Name : "{0} - {1}".Format(GetName(data.Type), data.Path);
-                    if (message.StartsWith("每秒"))
+                    var result = string.Empty;
+                    if (pool.Path.IsNullOrEmpty())
                     {
-                        GUILayout.Label(reason.Align(50, "...  ") + data, GUILayout.Height(20));
+                        result += pool.Type.Name.Align(50, "...  ");
                     }
                     else
                     {
-                        var result = string.Empty;
-                        result += data.Release.ToString().Align(10);
-                        result += data.Acquire.ToString().Align(10);
-                        result += data.Dequeue.ToString().Align(10);
-                        result += data.Enqueue.ToString().Align(10);
-                        GUILayout.Label(reason.Align(50, "...  ") + result, GUILayout.Height(20));
+                        result += "{0} - {1}".Format(pool.Type.Name, pool.Path).Align(50, "...  ");
                     }
+
+                    if (pool is Pool)
+                    {
+                        result += pool.ToString();
+                    }
+                    else
+                    {
+                        result += pool.Release.ToString().Align(10);
+                        result += pool.Acquire.ToString().Align(10);
+                        result += pool.Dequeue.ToString().Align(10);
+                        result += pool.Enqueue.ToString().Align(10);
+                    }
+
+                    GUILayout.Label(result, GUILayout.Height(20));
                 }
 
                 GUILayout.EndVertical();
-            }
-        }
-
-        private static int Comparison(IPool origin, IPool target)
-        {
-            return string.Compare(origin.Type.Name, target.Type.Name, StringComparison.Ordinal);
-        }
-
-        private static string GetName(Type result)
-        {
-            if (result.IsGenericType)
-            {
-                var name = result.Name;
-                var index = name.IndexOf('`');
-                if (index > 0)
-                {
-                    name = name.Substring(0, index);
-                }
-
-                var args = string.Join(", ", Array.ConvertAll(result.GetGenericArguments(), GetName));
-                return "{0}<{1}>".Format(name, args);
-            }
-
-            return result.Name;
-        }
-
-        private readonly struct PoolData : IPool
-        {
-            public Type Type { get; }
-            public string Path { get; }
-            public int Acquire { get; }
-            public int Release { get; }
-            public int Dequeue { get; }
-            public int Enqueue { get; }
-
-            public PoolData(IPool pool)
-            {
-                Type = pool.Type;
-                Path = pool.Path;
-                Acquire = pool.Acquire;
-                Release = pool.Release;
-                Dequeue = pool.Dequeue;
-                Enqueue = pool.Enqueue;
-            }
-
-            public void Dispose() { }
-
-            public override string ToString()
-            {
-                var result = string.Empty;
-                result += Release.ToString().Align(10);
-                result += PrettyBytes(Acquire).Align(10);
-                result += Dequeue.ToString().Align(10);
-                result += PrettyBytes(Enqueue).Align(10);
-                return result;
             }
         }
 
@@ -306,27 +239,27 @@ namespace Astraia.Net
         {
             private readonly string message;
             private readonly string stackTrace;
-            private readonly LogType logType;
+            private readonly LogType index;
             private readonly DateTime dateTime;
 
-            public LogData(string message, string stackTrace, LogType logType)
+            public LogData(string message, string stackTrace, LogType index)
             {
                 dateTime = DateTime.Now;
-                this.logType = logType;
+                this.index = index;
                 this.message = message;
                 this.stackTrace = stackTrace;
             }
 
             public string GetString() => "{0}\n\n{1}".Format(message, stackTrace);
-            public override string ToString() => "[{0}] [{1}] {2}".Format(dateTime.ToString("HH:mm:ss"), logType, message);
-            public static implicit operator LogType(LogData data) => data.logType;
+            public override string ToString() => "[{0}] [{1}] {2}".Format(dateTime.ToString("HH:mm:ss"), index, message);
+            public static implicit operator LogType(LogData data) => data.index;
         }
     }
 
     internal abstract class Debugger : Singleton<Debugger>
     {
-        protected static readonly Message Send = new Message();
-        protected static readonly Message Data = new Message();
+        protected static readonly PoolData Send = new PoolData();
+        protected static readonly PoolData Data = new PoolData();
 
         private void Start()
         {
@@ -347,10 +280,9 @@ namespace Astraia.Net
         {
             Send.RebuildInternal();
             Data.RebuildInternal();
-            base.OnDestroy();
         }
 
-        protected static void Dispose()
+        protected static void Reload()
         {
             Send.DisposeInternal();
             Data.DisposeInternal();
@@ -422,9 +354,9 @@ namespace Astraia.Net
             return "{0:F2} GB".Format(bytes / 1024F / 1024F / 1024F);
         }
 
-        protected sealed class Message
+        protected sealed class PoolData
         {
-            private readonly Dictionary<uint, Pool> messages = new Dictionary<uint, Pool>();
+            private readonly Dictionary<ulong, Pool> messages = new Dictionary<ulong, Pool>();
             public readonly Pool client = new Pool();
             public readonly Pool server = new Pool();
             public ICollection<Pool> Values => messages.Values;
@@ -432,7 +364,7 @@ namespace Astraia.Net
             public void Record<T>(T message, int bytes) where T : struct, IMessage
             {
                 var reason = -1;
-                var result = (uint)NetworkMessage<T>.Id;
+                var result = (ulong)NetworkMessage<T>.Id;
                 switch (message)
                 {
                     case ServerRpcMessage serverRpc:
@@ -521,6 +453,16 @@ namespace Astraia.Net
                 Release = 0;
                 Dequeue = 0;
                 Enqueue = 0;
+            }
+
+            public override string ToString()
+            {
+                var result = string.Empty;
+                result += Release.ToString().Align(10);
+                result += PrettyBytes(Acquire).Align(10);
+                result += Dequeue.ToString().Align(10);
+                result += PrettyBytes(Enqueue).Align(10);
+                return result;
             }
         }
     }

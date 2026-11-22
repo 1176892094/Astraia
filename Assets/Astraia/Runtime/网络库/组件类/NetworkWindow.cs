@@ -48,13 +48,13 @@ namespace Astraia.Net
                 GUILayout.EndHorizontal();
 
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box", GUILayout.Height(ScreenY * 0.4f));
-                for (var i = 0; i < Queue.Count; i++)
+                for (var i = 0; i < Infos.Count; i++)
                 {
-                    if (Logs.TryGetValue(Queue[i], out var data) && data.State)
+                    if (Logs.TryGetValue(Infos[i], out var data) && data.State)
                     {
                         GUILayout.BeginHorizontal();
                         GUI.contentColor = data.Color;
-                        if (GUILayout.Toggle(index == i, Queue[i].ToString(), GUILayout.Height(20)))
+                        if (GUILayout.Toggle(index == i, Infos[i].ToString(), GUILayout.Height(20)))
                         {
                             index = i;
                         }
@@ -69,7 +69,7 @@ namespace Astraia.Net
                 SecondView = GUILayout.BeginScrollView(SecondView, "Box");
                 if (index != -1)
                 {
-                    GUILayout.Label(Queue[index].GetString());
+                    GUILayout.Label(Infos[index].GetString());
                 }
 
                 GUILayout.EndScrollView();
@@ -79,13 +79,10 @@ namespace Astraia.Net
         [Serializable]
         private class 引用池 : IWindow
         {
-            private Dictionary<string, List<IPool>> poolData = new Dictionary<string, List<IPool>>();
-
             public void Execute(bool modified)
             {
-                Rebuild(poolData, HeapManager.poolData.Values, "引用池");
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(poolData, "未使用\t使用中\t使用次数\t释放次数");
+                Repaint(HeapManager.poolData.Values, "未使用\t使用中\t使用次数\t释放次数");
                 GUILayout.EndScrollView();
             }
         }
@@ -93,13 +90,10 @@ namespace Astraia.Net
         [Serializable]
         private class 对象池 : IWindow
         {
-            private Dictionary<string, List<IPool>> poolData = new Dictionary<string, List<IPool>>();
-
             public void Execute(bool modified)
             {
-                Rebuild(poolData, PoolManager.Instance.Values, "对象池");
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(poolData, "未激活\t激活中\t出队次数\t入队次数");
+                Repaint(PoolManager.Instance.Values, "未激活\t激活中\t出队次数\t入队次数");
                 GUILayout.EndScrollView();
             }
         }
@@ -107,13 +101,10 @@ namespace Astraia.Net
         [Serializable]
         private class 事件 : IWindow
         {
-            private Dictionary<string, List<IPool>> poolData = new Dictionary<string, List<IPool>>();
-
             public void Execute(bool modified)
             {
-                Rebuild(poolData, EventManager.poolData.Values, "事件池");
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(poolData, "触发数\t事件数\t添加次数\t移除次数");
+                Repaint(EventManager.poolData.Values, "触发数\t事件数\t添加次数\t移除次数");
                 GUILayout.EndScrollView();
             }
         }
@@ -121,53 +112,43 @@ namespace Astraia.Net
         [Serializable]
         private class 网络 : IWindow
         {
-            private Dictionary<string, List<IPool>> itemSend = new Dictionary<string, List<IPool>>();
-            private Dictionary<string, List<IPool>> itemData = new Dictionary<string, List<IPool>>();
             private float waitTime;
-            private IPool clientSend;
-            private IPool serverSend;
-            private IPool clientData;
-            private IPool serverData;
+            private string clientSend;
+            private string serverSend;
+            private string clientData;
+            private string serverData;
 
             public void Execute(bool modified)
             {
                 GUILayout.BeginHorizontal();
                 var ping = (int)Math.Min(NetworkManager.Client.pingTime * 1000, 999);
                 var peer = NetworkManager.current != null ? NetworkManager.current.address : "127.0.0.1";
-                var port = NetworkManager.current != null ? NetworkManager.current.port : (ushort)20974;
+                var port = NetworkManager.current != null ? NetworkManager.current.port : 20974;
                 GUILayout.Label("{0} : {1}".Format(peer, port), "Button", GUILayout.Width((ScreenX - 20) / 2), GUILayout.Height(30));
-                GUILayout.Label(NetworkManager.isClient ? "Ping: {0} ms".Format(ping) : "Client is not active!", "Button", GUILayout.Height(30));
+                GUILayout.Label(NetworkManager.isClient ? "Ping: {0} ms".Format(ping) : "Ping: 0 ms", "Button", GUILayout.Height(30));
                 GUILayout.EndHorizontal();
 
                 if (waitTime < Time.realtimeSinceStartup)
                 {
                     waitTime = Time.realtimeSinceStartup + 1;
-                    clientSend = new PoolData(Send.client);
-                    serverSend = new PoolData(Send.server);
-                    clientData = new PoolData(Data.client);
-                    serverData = new PoolData(Data.server);
-                    Rebuild(itemSend, Send.Values, "发送队列");
-                    Rebuild(itemData, Data.Values, "接收队列");
-                    Dispose();
+                    clientSend = Send.client.ToString();
+                    serverSend = Send.server.ToString();
+                    clientData = Data.client.ToString();
+                    serverData = Data.server.ToString();
+                    Reload();
                 }
 
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
                 GUILayout.BeginVertical("Box");
-                GUILayout.Label("Astraia.Net - 网络信息".Align(50) + "每秒数量\t每秒大小\t累计数量\t累计大小", GUILayout.Height(20));
+                GUILayout.Label("Astraia.Net".Align(50) + "每秒数量\t每秒大小\t累计数量\t累计大小", GUILayout.Height(20));
                 GUILayout.Label("NetworkSend".Align(50) + (NetworkManager.isServer ? serverSend : clientSend), GUILayout.Height(20));
-                GUILayout.Label("NetworkReceive".Align(50) + (NetworkManager.isServer ? serverData : clientData), GUILayout.Height(20));
+                GUILayout.Label("NetworkData".Align(50) + (NetworkManager.isServer ? serverData : clientData), GUILayout.Height(20));
                 GUILayout.EndVertical();
-                Repaint(itemSend, "每秒发送\t每秒发送\t累计发送\t累计发送");
-                Repaint(itemData, "每秒接收\t每秒接收\t累计接收\t累计接收");
+                Repaint(Send.Values, "每秒发送\t每秒发送\t累计发送\t累计发送");
+                Repaint(Data.Values, "每秒接收\t每秒接收\t累计接收\t累计接收");
                 GUILayout.EndScrollView();
 
                 GUILayout.BeginHorizontal();
-                DrawButton();
-                GUILayout.EndHorizontal();
-            }
-
-            private void DrawButton()
-            {
                 if (!NetworkManager.Client.isActive && !NetworkManager.isServer)
                 {
                     if (!NetworkManager.isClient)
@@ -217,6 +198,8 @@ namespace Astraia.Net
                         NetworkManager.StopServer();
                     }
                 }
+
+                GUILayout.EndHorizontal();
             }
         }
 

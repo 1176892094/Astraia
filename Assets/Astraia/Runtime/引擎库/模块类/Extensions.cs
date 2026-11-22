@@ -252,14 +252,14 @@ namespace Astraia
             public override int GetHashCode() => owner && owner.gameObject && owner.gameObject.activeInHierarchy ? 1 : 0;
         }
 
-        public static Watch Wait(this Component current, float duration = 0)
+        public static Watch Wait(this Component current, float duration)
         {
-            return Watch.Create(new AsyncAdaptor(current), duration);
+            return Watch.Create(new AsyncAdaptor(current), duration).Render();
         }
 
         public static Tween Play(this Component current, float duration)
         {
-            return Tween.Create(new AsyncAdaptor(current), duration);
+            return Tween.Create(new AsyncAdaptor(current), duration).Render();
         }
 
         public static Tween DOMoveX(this Component component, float endValue, float duration)
