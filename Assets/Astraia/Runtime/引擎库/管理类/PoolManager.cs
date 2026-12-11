@@ -17,10 +17,8 @@ namespace Astraia
 {
     public class PoolManager : Singleton<PoolManager>, IDontDestroy
     {
-        private readonly Dictionary<string, Pool> poolData = new Dictionary<string, Pool>();
+        private readonly Dictionary<string, IPool> poolData = new Dictionary<string, IPool>();
         private readonly Dictionary<string, Transform> rootData = new Dictionary<string, Transform>();
-
-        internal IEnumerable<IPool> Values => poolData.Values;
 
         protected override void OnDestroy()
         {
@@ -198,7 +196,7 @@ namespace Astraia
                 poolData.Add(path, pool);
             }
 
-            return pool;
+            return (Pool)pool;
         }
 
         private Pool LoadPool(string path, string name)
@@ -209,7 +207,7 @@ namespace Astraia
                 poolData.Add(name, pool);
             }
 
-            return pool;
+            return (Pool)pool;
         }
 
         [Serializable]

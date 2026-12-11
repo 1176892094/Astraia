@@ -82,7 +82,8 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(HeapManager.poolData.Values, "未使用\t使用中\t使用次数\t释放次数");
+                var poolData = (Dictionary<Type, IPool>)typeof(HeapManager).GetField("poolData", Search.Static)!.GetValue(null);
+                Repaint(poolData.Values, "未使用\t使用中\t使用次数\t释放次数");
                 GUILayout.EndScrollView();
             }
         }
@@ -93,7 +94,8 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(PoolManager.Instance.Values, "未激活\t激活中\t出队次数\t入队次数");
+                var poolData = (Dictionary<string, IPool>)typeof(PoolManager).GetField("poolData", Search.Instance)!.GetValue(PoolManager.Instance);
+                Repaint(poolData.Values, "未激活\t激活中\t出队次数\t入队次数");
                 GUILayout.EndScrollView();
             }
         }
@@ -104,7 +106,8 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                Repaint(EventManager.poolData.Values, "触发数\t事件数\t添加次数\t移除次数");
+                var poolData = (Dictionary<Type, IPool>)typeof(EventManager).GetField("poolData", Search.Static)!.GetValue(null);
+                Repaint(poolData.Values, "触发数\t事件数\t添加次数\t移除次数");
                 GUILayout.EndScrollView();
             }
         }
