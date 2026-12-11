@@ -9,6 +9,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 89041
   packageName: Odin Inspector and Serializer
-  packageVersion: 4.0.2.3
+  packageVersion: 4.1.0.1
   assetPath: Assets/Plugins/Sirenix/Assemblies/Sirenix.Serialization.xml
-  uploadId: 957408
+  uploadId: 1059350

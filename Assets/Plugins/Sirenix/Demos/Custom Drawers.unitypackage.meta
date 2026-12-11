@@ -1,7 +1,14 @@
 fileFormatVersion: 2
 guid: 48e08dc33330d11e9d4a1b246c52e4f6
+timeCreated: 1488828285
 DefaultImporter:
-  externalObjects: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 89041
+  packageName: Odin Inspector and Serializer
+  packageVersion: 4.1.0.1
+  assetPath: Assets/Plugins/Sirenix/Demos/Custom Drawers.unitypackage
+  uploadId: 1059350
