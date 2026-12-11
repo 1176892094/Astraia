@@ -20,8 +20,7 @@ namespace Astraia
 {
     internal static class EditorAction
     {
-        private static readonly Event current;
-        private static readonly Event Event = current ??= typeof(Event).GetValue<Event>("s_Current");
+        private static Event Event => Event.current;
         public static int mouseButton => Event.button;
         public static Vector2 mousePosition => Event.mousePosition;
         public static bool isLayout => Event.type == EventType.Layout;
