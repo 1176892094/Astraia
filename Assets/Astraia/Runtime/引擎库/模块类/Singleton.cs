@@ -9,8 +9,11 @@
 // # Description: This is an automatically generated comment.
 // *********************************************************************************
 
+using Unity.Scripting.LifecycleManagement;
+
 namespace Astraia
 {
+    [NoAutoStaticsCleanup]
     public abstract class Singleton<T> : Export where T : Singleton<T>
     {
         private static T instance;

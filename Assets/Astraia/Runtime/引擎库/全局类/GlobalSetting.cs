@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -21,6 +22,7 @@ using Sirenix.OdinInspector;
 
 namespace Astraia
 {
+    [NoAutoStaticsCleanup]
     internal class GlobalSetting : ScriptableObject
     {
         private static GlobalSetting instance;

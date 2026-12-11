@@ -13,10 +13,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Astraia
 {
+    [NoAutoStaticsCleanup]
     public static class EntityExtensions
     {
         private static readonly Dictionary<Type, Delegate> parsers = new Dictionary<Type, Delegate>();

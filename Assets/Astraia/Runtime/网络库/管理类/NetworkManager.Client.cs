@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using State = Astraia.Async.State;
 
@@ -19,6 +20,7 @@ namespace Astraia.Net
 {
     public partial class NetworkManager
     {
+        [NoAutoStaticsCleanup]
         public static partial class Client
         {
             internal static readonly Dictionary<uint, NetworkEntity> spawns = new Dictionary<uint, NetworkEntity>();
