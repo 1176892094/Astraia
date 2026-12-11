@@ -9,38 +9,52 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a689d91966dfb46499fb63f130d9b905, type: 3}
+  m_Script: {fileID: 15024, guid: 0000000000000000e000000000000000, type: 0}
   m_Name: Host+Client
-  m_EditorClassIdentifier: Unity.Multiplayer.PlayMode.Scenarios.Editor::Unity.Multiplayer.PlayMode.Scenarios.Editor.ScenarioConfig
+  m_EditorClassIdentifier: UnityEditor.MultiplayerModule.dll::Unity.Multiplayer.PlayMode.Editor.OrchestratedScenario
   m_Description: 
   m_EnableEditors: 1
   m_MainEditorInstance:
-    Name: Main Editor
-    <CorrespondingNodeId>k__BackingField: Main Editor|0_run
-    m_Nodes:
-    - Main Editor|0_run
-    - Main Editor|0_deploy
+    Name: Editor
+    <CorrespondingNodeId>k__BackingField: 
+    m_Nodes: []
+    m_Role: 1
     m_PlayerTag: 
     m_InitialScene: {fileID: 0}
-  m_EditorInstances:
-  - Name: Player 2
-    <CorrespondingNodeId>k__BackingField: Player 2|1_run
-    m_Nodes:
-    - Player 2|1_run
-    - Player 2|1_deploy
-    m_PlayerTag: 
-    m_InitialScene: {fileID: 0}
-    m_AdvancedConfiguration:
-      StreamLogsToMainEditor: 0
-      LogsColor: {r: 0.3643, g: 0.581, b: 0.8679, a: 1}
+    PlayerInstanceIndex: 0
+  m_EditorInstances: []
   m_LocalInstances: []
-  m_RemoteInstances: []
-  m_OverridePort: 0
-  m_Port: 0
-  m_MainEditorInstanceObsolete:
-    rid: -2
+  m_SerializedVersion: 2
+  m_Settings:
+    m_ControllersHash:
+      serializedVersion: 2
+      Hash: e01b0ecc8bf9621c393d81c8500bfb42
+    m_InstanceItems:
+    - rid: 4679672378946224371
+    - rid: 4679672378946224378
+    m_ScenarioItems: []
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    - rid: 4679672378946224371
+      type: {class: 'PlayModeControllerItem`2[[Unity.Multiplayer.PlayMode.Editor.MainEditorController, UnityEditor.MultiplayerModule],[Unity.Multiplayer.PlayMode.Editor.MainEditorController/InstanceSettings, UnityEditor.MultiplayerModule]]', ns: Unity.Multiplayer.PlayMode.Editor, asm: UnityEditor.MultiplayerModule}
+      data:
+        m_Id: 0436b70fd8b348c191650111e66cde21
+        m_Name: Main Editor
+        m_Settings:
+          PlayerTag: 
+          RoleMask: 1
+          InitialScene: {fileID: 0}
+        m_Decorators: []
+    - rid: 4679672378946224378
+      type: {class: 'PlayModeControllerItem`2[[Unity.Multiplayer.PlayMode.Editor.CloneEditorController, UnityEditor.MultiplayerModule],[Unity.Multiplayer.PlayMode.Editor.CloneEditorController/InstanceSettings, UnityEditor.MultiplayerModule]]', ns: Unity.Multiplayer.PlayMode.Editor, asm: UnityEditor.MultiplayerModule}
+      data:
+        m_Id: db3d6167708b4cb5be7d2138478e0c3b
+        m_Name: Player 2
+        m_Settings:
+          PlayerTag: 
+          RoleMask: 1
+          PlayerInstanceIndex: 1
+          StreamLogsToMainEditor: 0
+          LogsColor: {r: 0.3643, g: 0.581, b: 0.8679, a: 1}
+        m_Decorators: []
