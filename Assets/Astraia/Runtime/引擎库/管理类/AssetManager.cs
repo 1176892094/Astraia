@@ -18,7 +18,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 using Unity.Collections.LowLevel.Unsafe;
-using Unity.Scripting.LifecycleManagement;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -26,7 +25,6 @@ using UnityEditor.SceneManagement;
 
 namespace Astraia
 {
-    [NoAutoStaticsCleanup]
     public static partial class AssetManager
     {
         private static readonly Dictionary<string, AssetData> assetData = new();

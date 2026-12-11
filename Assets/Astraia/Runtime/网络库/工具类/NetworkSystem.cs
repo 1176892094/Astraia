@@ -11,14 +11,12 @@
 
 using System;
 using System.Runtime.CompilerServices;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
 
 namespace Astraia.Net
 {
-    [NoAutoStaticsCleanup]
     public static class NetworkSystem
     {
         internal static double syncStep = 1 / 30F;

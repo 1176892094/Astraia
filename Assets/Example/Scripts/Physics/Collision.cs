@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Runtime
 {
     public partial class Rigidbody
     {
+        [NoAutoStaticsCleanup]
         public readonly struct Collision
         {
             private static readonly List<RaycastHit2D> Hits = new List<RaycastHit2D>(16);

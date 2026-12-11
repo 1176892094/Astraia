@@ -11,7 +11,6 @@
 
 using System;
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -23,7 +22,7 @@ using Sirenix.OdinInspector;
 
 namespace Astraia.Net
 {
-    [NoAutoStaticsCleanup]
+    [Serializable]
     public sealed class NetworkEntity : Entity
     {
         [SerializeField] internal bool visible;

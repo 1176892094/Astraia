@@ -1,5 +1,5 @@
-using System;
 using Astraia;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,7 +9,7 @@ namespace Runtime
 
     public struct OnPlatformUpdate : IEvent { }
 
-    [Serializable]
+    [NoAutoStaticsCleanup]
     public class GameManager : Export
     {
         private static int moveX;

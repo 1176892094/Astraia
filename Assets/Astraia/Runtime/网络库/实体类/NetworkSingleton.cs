@@ -9,11 +9,8 @@
 // # Description: This is an automatically generated comment.
 // *********************************************************************************
 
-using Unity.Scripting.LifecycleManagement;
-
 namespace Astraia.Net
 {
-    [NoAutoStaticsCleanup]
     public class NetworkSingleton<T> : NetworkModule where T : NetworkSingleton<T>
     {
         private static T instance;

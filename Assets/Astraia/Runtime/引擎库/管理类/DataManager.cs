@@ -13,20 +13,18 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Astraia
 {
     using static DataManager;
 
-    [NoAutoStaticsCleanup]
     public static class DataManager
     {
-        internal static readonly Dictionary<Type, IDataTable> database = new Dictionary<Type, IDataTable>();
-        internal static readonly Dictionary<Type, IDictionary> database1 = new Dictionary<Type, IDictionary>();
-        internal static readonly Dictionary<Type, IDictionary> database2 = new Dictionary<Type, IDictionary>();
-        internal static readonly Dictionary<Type, IDictionary> database3 = new Dictionary<Type, IDictionary>();
+        internal static readonly Dictionary<Type, IDataTable> DataTable = new Dictionary<Type, IDataTable>();
+        internal static readonly Dictionary<Type, IDictionary> Database1 = new Dictionary<Type, IDictionary>();
+        internal static readonly Dictionary<Type, IDictionary> Database2 = new Dictionary<Type, IDictionary>();
+        internal static readonly Dictionary<Type, IDictionary> Database3 = new Dictionary<Type, IDictionary>();
 
         public static void LoadDataTable()
         {
@@ -53,7 +51,7 @@ namespace Astraia
 
         public static T Get<T>(int key) where T : struct, IData
         {
-            if (database1.TryGetValue(typeof(T), out var result))
+            if (Database1.TryGetValue(typeof(T), out var result))
             {
                 return ((Dictionary<int, T>)result).GetValueOrDefault(key);
             }
@@ -63,7 +61,7 @@ namespace Astraia
 
         public static T Get<T>(Enum key) where T : struct, IData
         {
-            if (database2.TryGetValue(typeof(T), out var result))
+            if (Database2.TryGetValue(typeof(T), out var result))
             {
                 return ((Dictionary<Enum, T>)result).GetValueOrDefault(key);
             }
@@ -73,7 +71,7 @@ namespace Astraia
 
         public static T Get<T>(string key) where T : struct, IData
         {
-            if (database3.TryGetValue(typeof(T), out var result))
+            if (Database3.TryGetValue(typeof(T), out var result))
             {
                 return ((Dictionary<string, T>)result).GetValueOrDefault(key);
             }
@@ -83,7 +81,7 @@ namespace Astraia
 
         public static List<T> GetTable<T>() where T : struct, IData
         {
-            if (database.TryGetValue(typeof(T), out var items))
+            if (DataTable.TryGetValue(typeof(T), out var items))
             {
                 return (DataTable<T>)items;
             }
@@ -93,10 +91,10 @@ namespace Astraia
 
         public static void Dispose()
         {
-            database.Clear();
-            database1.Clear();
-            database2.Clear();
-            database3.Clear();
+            Database1.Clear();
+            Database2.Clear();
+            Database3.Clear();
+            DataTable.Clear();
         }
     }
 
@@ -111,24 +109,24 @@ namespace Astraia
 
         void IDataTable.AddData(string name, Type value)
         {
-            if (!database1.ContainsKey(typeof(TData)) && value == typeof(int))
+            if (!Database1.ContainsKey(typeof(TData)) && value == typeof(int))
             {
-                database1[typeof(TData)] = GetData<int>(name);
+                Database1[typeof(TData)] = GetData<int>(name);
             }
 
-            if (!database2.ContainsKey(typeof(TData)) && value.IsEnum)
+            if (!Database2.ContainsKey(typeof(TData)) && value.IsEnum)
             {
-                database2[typeof(TData)] = GetData<Enum>(name);
+                Database2[typeof(TData)] = GetData<Enum>(name);
             }
 
-            if (!database3.ContainsKey(typeof(TData)) && value == typeof(string))
+            if (!Database3.ContainsKey(typeof(TData)) && value == typeof(string))
             {
-                database3[typeof(TData)] = GetData<string>(name);
+                Database3[typeof(TData)] = GetData<string>(name);
             }
 
-            if (!database.ContainsKey(typeof(TData)))
+            if (!DataTable.ContainsKey(typeof(TData)))
             {
-                database[typeof(TData)] = this;
+                DataTable[typeof(TData)] = this;
             }
         }
 

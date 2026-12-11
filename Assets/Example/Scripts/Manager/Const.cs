@@ -11,6 +11,7 @@
 
 using System;
 using Astraia;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Runtime
@@ -30,6 +31,7 @@ namespace Runtime
         public const string DashQuad = nameof(DashQuad);
     }
 
+    [NoAutoStaticsCleanup]
     public static class LayerConst
     {
         public static ContactFilter2D GroundAndCollision;

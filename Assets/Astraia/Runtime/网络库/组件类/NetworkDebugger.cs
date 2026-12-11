@@ -12,12 +12,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Astraia.Net
 {
-    [NoAutoStaticsCleanup]
     internal partial class NetworkDebugger : Debugger
     {
         private static readonly Dictionary<Window, IWindow> Windows = new Dictionary<Window, IWindow>();
@@ -258,7 +256,6 @@ namespace Astraia.Net
         }
     }
 
-    [NoAutoStaticsCleanup]
     internal abstract class Debugger : Singleton<Debugger>
     {
         protected static readonly PoolData Send = new PoolData();

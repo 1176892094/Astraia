@@ -11,11 +11,9 @@
 
 using System;
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 
 namespace Astraia.Net
 {
-    [NoAutoStaticsCleanup]
     public static class NetworkAttribute
     {
         private static readonly Dictionary<ushort, SyncData> messages = new Dictionary<ushort, SyncData>();
