@@ -141,6 +141,18 @@ namespace Astraia
             }
         }
 
+        private class RandomDrawer : OdinValueDrawer<Random>
+        {
+            protected override void DrawPropertyLayout(GUIContent label)
+            {
+                GUILayout.BeginHorizontal();
+                var value = ValueEntry.SmartValue;
+                var field = SirenixEditorFields.IntField(label, value);
+                ValueEntry.SmartValue = field;
+                GUILayout.EndHorizontal();
+            }
+        }
+
         private class FixationDrawer : OdinValueDrawer<Fixation>
         {
             protected override void DrawPropertyLayout(GUIContent label)

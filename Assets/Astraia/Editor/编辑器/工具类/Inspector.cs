@@ -212,7 +212,7 @@ namespace Astraia
                 }
             };
 
-            typeof(Button).GetProperty("text", Search.Instance)?.SetValue(button, text);
+            typeof(Button).GetProperty("text", Find.Instance)?.SetValue(button, text);
             parent.Add(button);
         }
 

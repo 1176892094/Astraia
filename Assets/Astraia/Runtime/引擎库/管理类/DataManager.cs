@@ -28,7 +28,7 @@ namespace Astraia
 
         public static void LoadDataTable()
         {
-            var assembly = Search.GetAssembly(GlobalSetting.DEFINE);
+            var assembly = GlobalSetting.DEFINE.GetAssembly();
             if (assembly != null)
             {
                 foreach (var assetName in assembly.GetTypes().Where(type => typeof(IDataTable).IsAssignableFrom(type)).Select(type => type.Name))
@@ -36,7 +36,7 @@ namespace Astraia
                     var dataTable = (IDataTable)AssetManager.Load<ScriptableObject>(GlobalSetting.SHEETS.Format(assetName));
                     if (dataTable != null)
                     {
-                        var properties = dataTable.Type.GetProperties(Search.Instance);
+                        var properties = dataTable.Type.GetProperties(Find.Instance);
                         foreach (var property in properties)
                         {
                             if (property.HasAttribute<PrimaryAttribute>())
@@ -135,7 +135,7 @@ namespace Astraia
             var result = new Dictionary<T, TData>();
             foreach (var item in items)
             {
-                var index = (T)typeof(TData).GetProperty(name, Search.Instance)!.GetValue(item);
+                var index = item.GetValue<T>(name);
                 if (result.ContainsKey(index))
                 {
                     Log.Warn("加载数据 {0} 失败。键值重复: {1}".Format(item, index));

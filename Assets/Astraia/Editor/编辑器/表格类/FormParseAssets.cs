@@ -160,7 +160,7 @@ namespace Astraia
 
             var fileData = (IDataTable)ScriptableObject.CreateInstance(GlobalSetting.NAME_B.Format(sheetName));
             if (fileData == null) return;
-            var fileType = Search.GetType(GlobalSetting.NAME_A.Format(sheetName));
+            var fileType = GlobalSetting.NAME_A.Format(sheetName).GetCache();
             await Task.Run(() =>
             {
                 foreach (var column in scripts)

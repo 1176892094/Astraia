@@ -44,7 +44,7 @@ namespace Astraia
         private static void RuntimeInitializeOnLoad()
         {
             Log.Setup(Debug.Log, Debug.LogWarning, Debug.LogError);
-            Bad.SetUp(Zip.Decompress(GlobalSetting.LoadText(TextAsset.敏感词)));
+            Bad.SetUp(Text.Decompress(GlobalSetting.LoadText(TextAsset.敏感词)));
         }
     }
 }

@@ -178,7 +178,7 @@ namespace Astraia
             else
             {
                 var parts = reason.Split(',');
-                var member = target.GetFields(Search.Instance);
+                var member = target.GetFields(Find.Instance);
                 var result = Activator.CreateInstance(target);
                 for (var i = 0; i < parts.Length; i++)
                 {

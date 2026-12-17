@@ -25,7 +25,7 @@ namespace Astraia
             if (child)
             {
                 var component = child.GetComponent<T>();
-                var method = owner.GetType().GetMethod(name, Search.Instance);
+                var method = owner.GetType().GetMethod(name, Find.Instance);
                 if (method != null)
                 {
                     if (Button(owner, component, method) || Toggle(owner, component, method) || Slider(owner, component, method))
@@ -122,11 +122,11 @@ namespace Astraia
 
         private static void InputField<T>(Component obj, T component, MethodInfo method) where T : Component
         {
-            var cacheType = Search.GetType("TMPro.TMP_InputField,Unity.TextMeshPro");
+            var cacheType = "TMPro.TMP_InputField,Unity.TextMeshPro".GetCache();
             if (component.TryGetComponent(cacheType, out var inputField))
             {
                 var result = (UnityAction<string>)Delegate.CreateDelegate(typeof(UnityAction<string>), obj, method);
-                var reason = (UnityEvent<string>)cacheType.GetProperty("onSubmit", Search.Instance)!.GetValue(inputField);
+                var reason = inputField.GetValue<UnityEvent<string>>("onSubmit");
                 if (obj is UIPanel panel)
                 {
                     reason.AddListener(value =>

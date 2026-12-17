@@ -12,6 +12,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using UnityEngine;
 
 namespace Astraia
@@ -53,7 +55,7 @@ namespace Astraia
         {
             var path = LoadPath(name);
             var json = ToJson(data);
-            var item = Zip.Compress(Text.GetBytes(json));
+            var item = Text.Compress(Text.GetBytes(json));
             File.WriteAllBytes(path, item.Xor());
         }
 
@@ -66,7 +68,7 @@ namespace Astraia
             }
 
             var item = File.ReadAllBytes(path).Xor();
-            var json = Text.GetString(Zip.Decompress(item));
+            var json = Text.GetString(Text.Decompress(item));
             FromJson(json, data);
         }
 
@@ -79,8 +81,35 @@ namespace Astraia
             }
 
             var item = File.ReadAllBytes(path).Xor();
-            var json = Text.GetString(Zip.Decompress(item));
+            var json = Text.GetString(Text.Decompress(item));
             return FromJson<T>(json);
+        }
+
+        public static byte[] Xor(this byte[] bytes, uint state = 1176892094)
+        {
+            for (var i = 0; i < bytes.Length; i++)
+            {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                bytes[i] ^= (byte)(state ^ (state >> 8) ^ (state >> 16) ^ (state >> 24));
+            }
+
+            return bytes;
+        }
+
+        public static string ComputeHash(string reason)
+        {
+            using var md5 = MD5.Create();
+            using var stream = File.OpenRead(reason);
+            var buffer = md5.ComputeHash(stream);
+            var result = new StringBuilder(buffer.Length);
+            foreach (var hex in buffer)
+            {
+                result.Append(hex.ToString("X2"));
+            }
+
+            return result.ToString();
         }
 
         private static string LoadPath(string fileName)

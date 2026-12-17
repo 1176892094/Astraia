@@ -210,7 +210,7 @@ namespace Astraia
             var result = GlobalSetting.PersistentPath.Format(reason);
             if (verified.Bundles.TryGetValue(reason, out var bundle))
             {
-                if (bundle.Hash == Zip.ComputeHash(result))
+                if (bundle.Hash == JsonManager.ComputeHash(result))
                 {
                     var request = AssetBundle.LoadFromFileAsync(result);
                     await request;
