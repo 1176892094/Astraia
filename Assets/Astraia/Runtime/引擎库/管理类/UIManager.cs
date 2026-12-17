@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace Astraia
 {
-    public class UIManager : Singleton<UIManager>, IDontDestroy
+    public sealed class UIManager : Singleton<UIManager>, IDontDestroy
     {
         private readonly Dictionary<int, UIStack> stackData = new Dictionary<int, UIStack>();
         private readonly Dictionary<int, UIPanel> panelData = new Dictionary<int, UIPanel>();

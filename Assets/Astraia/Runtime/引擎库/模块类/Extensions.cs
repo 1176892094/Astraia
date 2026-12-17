@@ -32,11 +32,13 @@ namespace Astraia
             colors['B'] = "#4BCDFF";
             colors['P'] = "#FF96FF";
             colors['W'] = "#FFFFFF";
+            parsers[typeof(Color32)] = new Func<string, Color32>(InputColor32);
             parsers[typeof(Vector2)] = new Func<string, Vector2>(InputVector2);
             parsers[typeof(Vector3)] = new Func<string, Vector3>(InputVector3);
             parsers[typeof(Vector4)] = new Func<string, Vector4>(InputVector4);
             parsers[typeof(Vector2Int)] = new Func<string, Vector2Int>(InputVector2Int);
             parsers[typeof(Vector3Int)] = new Func<string, Vector3Int>(InputVector3Int);
+            parsers[typeof(Color32[])] = new Func<string, Color32[]>(InputColor32Array);
             parsers[typeof(Vector2[])] = new Func<string, Vector2[]>(InputVector2Array);
             parsers[typeof(Vector3[])] = new Func<string, Vector3[]>(InputVector3Array);
             parsers[typeof(Vector4[])] = new Func<string, Vector4[]>(InputVector4Array);
@@ -59,6 +61,16 @@ namespace Astraia
             }
 
             return value.InputString(typeof(T)) is T result ? result : default;
+        }
+
+        private static Color32 InputColor32(this string reason)
+        {
+            var points = reason.Split(',');
+            var x = byte.Parse(points[0]);
+            var y = byte.Parse(points[1]);
+            var z = byte.Parse(points[2]);
+            var a = byte.Parse(points[3]);
+            return new Color32(x, y, z, a);
         }
 
         private static Vector2 InputVector2(this string reason)
@@ -103,6 +115,11 @@ namespace Astraia
             var y = int.Parse(points[1]);
             var z = int.Parse(points[2]);
             return new Vector3Int(x, y, z);
+        }
+
+        private static Color32[] InputColor32Array(this string reason)
+        {
+            return reason.InputArray().Select(InputColor32).ToArray();
         }
 
         private static Vector2[] InputVector2Array(this string reason)

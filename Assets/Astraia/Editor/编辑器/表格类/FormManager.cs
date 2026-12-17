@@ -9,21 +9,36 @@
 // # Description: This is an automatically generated comment.
 // *********************************************************************************
 
+using System.Collections.Generic;
 using System.IO;
 
 namespace Astraia
 {
     internal static partial class FormManager
     {
+        private static readonly List<(string, string[,])> Sheets = new List<(string, string[,])>();
+        private static readonly List<string> Items = new List<string>();
+        private static bool IsLoading;
+
         private const int NAME_LINE = 1;
         private const int TYPE_LINE = 2;
         private const int DATA_LINE = 3;
 
-        private static readonly string[] Array =
+        static FormManager()
         {
-            "int", "long", "bool", "float", "double", "string",
-            "Vector2", "Vector3", "Vector4", "Vector2Int", "Vector3Int"
-        };
+            Items.Add("int");
+            Items.Add("long");
+            Items.Add("bool");
+            Items.Add("float");
+            Items.Add("double");
+            Items.Add("string");
+            Items.Add("Color32");
+            Items.Add("Vector2");
+            Items.Add("Vector3");
+            Items.Add("Vector4");
+            Items.Add("Vector2Int");
+            Items.Add("Vector3Int");
+        }
 
         private static bool IsBasic(string assetType)
         {
@@ -38,7 +53,7 @@ namespace Astraia
                 return true;
             }
 
-            foreach (var basic in Array)
+            foreach (var basic in Items)
             {
                 if (assetType.Equals(basic))
                 {
@@ -52,7 +67,7 @@ namespace Astraia
             }
 
             assetType = assetType.Substring(0, assetType.IndexOf('['));
-            foreach (var basic in Array)
+            foreach (var basic in Items)
             {
                 if (assetType.Equals(basic))
                 {

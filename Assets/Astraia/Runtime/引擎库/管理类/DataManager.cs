@@ -17,8 +17,6 @@ using UnityEngine;
 
 namespace Astraia
 {
-    using static DataManager;
-
     public static class DataManager
     {
         internal static readonly Dictionary<Type, IDataTable> DataTable = new Dictionary<Type, IDataTable>();
@@ -109,24 +107,24 @@ namespace Astraia
 
         void IDataTable.AddData(string name, Type value)
         {
-            if (!Database1.ContainsKey(typeof(TData)) && value == typeof(int))
+            if (!DataManager.Database1.ContainsKey(typeof(TData)) && value == typeof(int))
             {
-                Database1[typeof(TData)] = GetData<int>(name);
+                DataManager.Database1[typeof(TData)] = GetData<int>(name);
             }
 
-            if (!Database2.ContainsKey(typeof(TData)) && value.IsEnum)
+            if (!DataManager.Database2.ContainsKey(typeof(TData)) && value.IsEnum)
             {
-                Database2[typeof(TData)] = GetData<Enum>(name);
+                DataManager.Database2[typeof(TData)] = GetData<Enum>(name);
             }
 
-            if (!Database3.ContainsKey(typeof(TData)) && value == typeof(string))
+            if (!DataManager.Database3.ContainsKey(typeof(TData)) && value == typeof(string))
             {
-                Database3[typeof(TData)] = GetData<string>(name);
+                DataManager.Database3[typeof(TData)] = GetData<string>(name);
             }
 
-            if (!DataTable.ContainsKey(typeof(TData)))
+            if (!DataManager.DataTable.ContainsKey(typeof(TData)))
             {
-                DataTable[typeof(TData)] = this;
+                DataManager.DataTable[typeof(TData)] = this;
             }
         }
 

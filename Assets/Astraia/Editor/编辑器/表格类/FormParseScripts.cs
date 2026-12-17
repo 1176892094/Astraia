@@ -37,7 +37,7 @@ namespace Astraia
                     }
                 }
 
-                Form.Clear();
+                Sheets.Clear();
                 var formItem = new Dictionary<string, string>();
                 foreach (var path in formPath)
                 {
@@ -51,7 +51,7 @@ namespace Astraia
                     }
                 }
 
-                Loaded = true;
+                IsLoading = true;
                 var instance = false;
                 formItem.Add(GlobalSetting.ASMDEF, GlobalSetting.LoadText(TextAsset.程序集).Replace("REPLACE", GlobalSetting.DEFINE));
                 foreach (var item in formItem)
@@ -81,14 +81,13 @@ namespace Astraia
 
         private static Dictionary<string, string> LoadScripts(string path)
         {
-            var sheetList = LoadDataTable(path);
-            if (sheetList == null)
+            if (!IsLoading)
             {
-                return new Dictionary<string, string>();
+                Form.LoadDataTable(path, Sheets);
             }
 
             var dataTable = new Dictionary<string, string>();
-            foreach (var (sheetName, sheetData) in sheetList)
+            foreach (var (sheetName, sheetData) in Sheets)
             {
                 var row = sheetData.GetLength(1);
                 var column = sheetData.GetLength(0);

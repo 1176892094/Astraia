@@ -15,7 +15,7 @@ using UnityEngine;
 
 namespace Astraia
 {
-    public class PoolManager : Singleton<PoolManager>, IDontDestroy
+    public sealed class PoolManager : Singleton<PoolManager>, IDontDestroy
     {
         private readonly Dictionary<string, IPool> poolData = new Dictionary<string, IPool>();
         private readonly Dictionary<string, Transform> rootData = new Dictionary<string, Transform>();

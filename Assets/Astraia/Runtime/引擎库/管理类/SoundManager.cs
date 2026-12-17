@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace Astraia
 {
-    public class SoundManager : Singleton<SoundManager>, IDontDestroy
+    public sealed class SoundManager : Singleton<SoundManager>, IDontDestroy
     {
         [SerializeField] private AudioSource musicMain;
         [SerializeField] private int musicVolume;
