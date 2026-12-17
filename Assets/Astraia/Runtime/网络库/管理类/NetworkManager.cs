@@ -22,7 +22,7 @@ namespace Astraia.Net
         public string roomGuid;
         public string roomData;
         public string roomName;
-        public Lobby.Room roomMode;
+        public KcpRoom.Room roomMode;
 
         [SerializeReference] private NetworkTransport connection = new NetworkTransport();
         [SerializeReference] private NetworkAuthority management = new NetworkAuthority();

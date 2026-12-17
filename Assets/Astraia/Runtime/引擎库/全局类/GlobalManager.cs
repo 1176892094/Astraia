@@ -34,6 +34,7 @@ namespace Astraia
         protected override void OnDestroy()
         {
             base.OnDestroy();
+            TimeManager.Dispose();
             HeapManager.Dispose();
             EventManager.Dispose();
             AssetManager.Dispose();

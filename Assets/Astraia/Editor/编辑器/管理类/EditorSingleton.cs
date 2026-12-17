@@ -10,6 +10,7 @@
 // *********************************************************************************
 
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -30,6 +31,7 @@ namespace Astraia
 
                 var name = "Assets/Editor/Resources/Settings/{0}.asset".Format(typeof(T).Name);
                 instance = AssetDatabase.LoadAssetAtPath<T>(name);
+                EditorSetting.windows[typeof(T)] = instance;
                 if (instance)
                 {
                     return instance;
@@ -42,9 +44,28 @@ namespace Astraia
                 }
 
                 instance = CreateInstance<T>();
+                EditorSetting.windows[typeof(T)] = instance;
                 AssetDatabase.CreateAsset(instance, name);
                 AssetDatabase.Refresh();
                 return instance;
+            }
+        }
+
+        protected static void Initialized(params Assembly[] assemblies)
+        {
+            foreach (var assembly in assemblies)
+            {
+                foreach (var result in assembly.GetTypes())
+                {
+                    var parent = result.BaseType;
+                    if (parent != null)
+                    {
+                        if (parent.IsGenericType && parent.GetGenericTypeDefinition() == typeof(EditorSingleton<>))
+                        {
+                            result.GetValue(nameof(Instance));
+                        }
+                    }
+                }
             }
         }
     }

@@ -104,5 +104,11 @@ namespace Astraia.Net
         }
     }
 
+    internal enum SyncMode : byte
+    {
+        服务器,
+        客户端
+    }
+
     public delegate void SyncFunc(NetworkModule module, MemoryReader reader, NetworkClient client);
 }

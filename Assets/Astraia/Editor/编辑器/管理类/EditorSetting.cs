@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
-using Object = UnityEngine.Object;
 #if ODIN_INSPECTOR
 using Sirenix.OdinInspector.Editor;
 using Sirenix.Utilities;
@@ -28,7 +27,7 @@ namespace Astraia
         : OdinMenuEditorWindow
 #endif
     {
-        private static readonly Dictionary<Type, Object> windows = new Dictionary<Type, Object>();
+        internal static readonly Dictionary<Type, object> windows = new Dictionary<Type, object>();
 
         private static bool AssetLoadKey
         {
@@ -40,21 +39,6 @@ namespace Astraia
         {
             get => EditorPrefs.GetString(nameof(ExcelPathKey), Environment.CurrentDirectory);
             set => EditorPrefs.SetString(nameof(ExcelPathKey), value);
-        }
-
-        public static void LoadWindows(Type result)
-        {
-            if (!result.IsAbstract && !result.IsGenericType)
-            {
-                var parent = result.BaseType;
-                if (parent != null)
-                {
-                    if (parent.IsGenericType && parent.GetGenericTypeDefinition() == typeof(EditorSingleton<>))
-                    {
-                        windows[result] = result.GetValue<ScriptableObject>("Instance");
-                    }
-                }
-            }
         }
 
         [MenuItem("Tools/Astraia/表格数据导入", priority = 5)]

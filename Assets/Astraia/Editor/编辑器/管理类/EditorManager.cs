@@ -25,9 +25,6 @@ namespace Astraia
 
         static EditorManager()
         {
-            Search.OnLoad -= EditorSetting.LoadWindows;
-            Search.OnLoad += EditorSetting.LoadWindows;
-
             EditorApplication.update -= Update;
             EditorApplication.update += Update;
 
