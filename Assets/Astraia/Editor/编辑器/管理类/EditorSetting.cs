@@ -147,7 +147,7 @@ namespace Astraia
             {
                 GUILayout.BeginHorizontal();
                 var value = ValueEntry.SmartValue;
-                var field = SirenixEditorFields.IntField(label, value);
+                var field = SirenixEditorFields.LongField(label, value);
                 ValueEntry.SmartValue = field;
                 GUILayout.EndHorizontal();
             }

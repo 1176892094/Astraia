@@ -23,7 +23,7 @@ TextAsset:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: "\u7ED3\u6784\u4F53"
-  m_Script: "// *********************************************************************************\n// # Project: Astraia\n// # Unity: 6000.3.5f1\n// # Author: \u4E91\u8C37\u5343\u7FBD\n// # Version: 1.0.0\n// # History: 2024-09-08 02:09:18\n// # Recently: 2024-12-22 20:12:28\n// # Copyright: 2024, \u4E91\u8C37\u5343\u7FBD\n// # Description: This is an automatically generated comment.\n// *********************************************************************************\n\nusing System;\nusing UnityEngine;\nusing Astraia;\n\nnamespace Astraia.Table\n{\n    [Serializable]\n    public struct Template\n     {\n //TODO:1\n    }\n}"
+  m_Script: "// *********************************************************************************\n// # Project: Astraia\n// # Unity: 6000.3.5f1\n// # Author: \u4E91\u8C37\u5343\u7FBD\n// # Version: 1.0.0\n// # History: 2024-09-08 02:09:18\n// # Recently: 2024-12-22 20:12:28\n// # Copyright: 2024, \u4E91\u8C37\u5343\u7FBD\n// # Description: This is an automatically generated comment.\n// *********************************************************************************\n\nusing System;\nusing UnityEngine;\n\nnamespace Astraia.Table\n{\n    [Serializable]\n    public struct Template\n     {\n //TODO:1\n    }\n}"
 --- !u!49 &-2960232863454612889
 TextAsset:
   m_ObjectHideFlags: 0
@@ -31,7 +31,7 @@ TextAsset:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: "\u6570\u636E\u8868"
-  m_Script: "// *********************************************************************************\n// # Project: Astraia\n// # Unity: 6000.3.5f1\n// # Author: \u4E91\u8C37\u5343\u7FBD\n// # Version: 1.0.0\n// # History: 2024-09-08 02:09:18\n// # Recently: 2024-12-22 20:12:28\n// # Copyright: 2024, \u4E91\u8C37\u5343\u7FBD\n// # Description: This is an automatically generated comment.\n// *********************************************************************************\n\nusing System;\nusing UnityEngine;\nusing Astraia;\n\nnamespace Astraia.Table\n{\n    internal class TemplateDataTable : DataTable<TemplateData> { }\n\n    [Serializable]\n    public struct TemplateData : IData\n    {\n //TODO:1\n        [HideInInspector, SerializeField] private Bytes[] Bytes;\n        public TemplateData(Bytes[] bytes) => Bytes = bytes;\n    }\n}"
+  m_Script: "// *********************************************************************************\n// # Project: Astraia\n// # Unity: 6000.3.5f1\n// # Author: \u4E91\u8C37\u5343\u7FBD\n// # Version: 1.0.0\n// # History: 2024-09-08 02:09:18\n// # Recently: 2024-12-22 20:12:28\n// # Copyright: 2024, \u4E91\u8C37\u5343\u7FBD\n// # Description: This is an automatically generated comment.\n// *********************************************************************************\n\nusing System;\nusing UnityEngine;\n\nnamespace Astraia.Table\n{\n    internal class TemplateDataTable : DataTable<TemplateData> { }\n\n    [Serializable]\n    public struct TemplateData : IData\n    {\n //TODO:1\n        [HideInInspector, SerializeField] private Bytes[] Bytes;\n        public TemplateData(Bytes[] bytes) => Bytes = bytes;\n    }\n}"
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0

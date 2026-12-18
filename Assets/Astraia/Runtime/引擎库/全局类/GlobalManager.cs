@@ -26,6 +26,11 @@ namespace Astraia
             TimeManager.RenderUpdate(Time.time);
         }
 
+        private void LateUpdate()
+        {
+            TimeManager.ElapseUpdate(Time.unscaledTime);
+        }
+
         private void FixedUpdate()
         {
             TimeManager.PhysicUpdate(Time.fixedTime);
