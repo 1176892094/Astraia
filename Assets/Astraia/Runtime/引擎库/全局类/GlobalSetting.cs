@@ -66,7 +66,7 @@ namespace Astraia
 #if UNITY_EDITOR
         public const string ASSETS = BUNDLE + "/" + SHEETS + "DataTable.asset";
         public const string ASMDEF = "Assets/Scripts/程序集B/" + DEFINE + ".asmdef";
-        public const string SCRIPT = "Astraia.Table.{0}DataTable" + "," + DEFINE;
+        public const string SCRIPT = "Astraia.Table.{0}DataTable";
         public const string PATH_A = "Assets/Scripts/程序集B/枚举类/{0}.cs";
         public const string PATH_B = "Assets/Scripts/程序集B/结构体/{0}.cs";
         public const string PATH_C = "Assets/Scripts/程序集B/数据表/{0}DataTable.cs";

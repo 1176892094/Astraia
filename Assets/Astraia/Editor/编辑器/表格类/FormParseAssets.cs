@@ -172,9 +172,8 @@ namespace Astraia
                             }
                         }
                     });
+                    AssetDatabase.CreateAsset((ScriptableObject)instance, filePath);
                 }
-
-                AssetDatabase.CreateAsset((ScriptableObject)instance, filePath);
             }
         }
     }

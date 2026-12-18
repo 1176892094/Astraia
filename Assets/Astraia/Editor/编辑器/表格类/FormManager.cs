@@ -26,9 +26,16 @@ namespace Astraia
 
         static FormManager()
         {
-            Items.Add("int");
-            Items.Add("long");
             Items.Add("bool");
+            Items.Add("char");
+            Items.Add("byte");
+            Items.Add("sbyte");
+            Items.Add("short");
+            Items.Add("ushort");
+            Items.Add("int");
+            Items.Add("uint");
+            Items.Add("long");
+            Items.Add("ulong");
             Items.Add("float");
             Items.Add("double");
             Items.Add("string");
