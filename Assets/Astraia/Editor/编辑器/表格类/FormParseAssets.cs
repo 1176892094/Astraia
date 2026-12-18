@@ -68,7 +68,6 @@ namespace Astraia
             finally
             {
                 IsLoading = false;
-                DataManager.Dispose();
                 DataManager.LoadDataTable();
             }
         }
@@ -145,34 +144,38 @@ namespace Astraia
                 return;
             }
 
-            filePath = Path.GetDirectoryName(GlobalSetting.TABLES.Format(sheetName));
+            filePath = Path.GetDirectoryName(GlobalSetting.ASSETS.Format(sheetName));
             if (!string.IsNullOrEmpty(filePath) && !Directory.Exists(filePath))
             {
                 Directory.CreateDirectory(filePath);
             }
 
-            filePath = GlobalSetting.TABLES.Format(sheetName);
+            filePath = GlobalSetting.ASSETS.Format(sheetName);
             if (File.Exists(filePath))
             {
                 File.Delete(filePath);
             }
 
-            var fileData = (IDataTable)ScriptableObject.CreateInstance(GlobalSetting.NAME_B.Format(sheetName));
-            if (fileData == null) return;
-            var fileType = GlobalSetting.NAME_A.Format(sheetName).GetCache();
-            await Task.Run(() =>
+            var instance = (IDataTable)ScriptableObject.CreateInstance(GlobalSetting.SCRIPT.Format(sheetName));
+            if (instance != null)
             {
-                foreach (var column in scripts)
+                var property = instance.Type.GetProperties(Find.Instance).FirstOrDefault(t => t.HasAttribute<PrimaryAttribute>());
+                if (property != null)
                 {
-                    if (!string.IsNullOrEmpty(column[0]))
+                    await Task.Run(() =>
                     {
-                        var bytes = column.Select(c => new XorEx(Text.GetBytes(c))).ToArray();
-                        fileData.AddData((IData)Activator.CreateInstance(fileType, bytes));
-                    }
+                        foreach (var nodes in scripts)
+                        {
+                            if (!nodes[0].IsNullOrEmpty())
+                            {
+                                instance.Load(property.Name, property.PropertyType, nodes);
+                            }
+                        }
+                    });
                 }
-            });
 
-            AssetDatabase.CreateAsset((ScriptableObject)fileData, filePath);
+                AssetDatabase.CreateAsset((ScriptableObject)instance, filePath);
+            }
         }
     }
 }

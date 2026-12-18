@@ -19,8 +19,8 @@ namespace Astraia
 {
     public static class EntityExtensions
     {
-        private static readonly Dictionary<Type, Delegate> parsers = new Dictionary<Type, Delegate>();
-        private static readonly Dictionary<char, string> colors = new Dictionary<char, string>();
+        private static readonly Dictionary<Type, Delegate> parsers = new();
+        private static readonly Dictionary<char, string> colors = new();
 
         static EntityExtensions()
         {
@@ -32,18 +32,18 @@ namespace Astraia
             colors['B'] = "#4BCDFF";
             colors['P'] = "#FF96FF";
             colors['W'] = "#FFFFFF";
-            parsers[typeof(Color32)] = new Func<string, Color32>(InputColor32);
-            parsers[typeof(Vector2)] = new Func<string, Vector2>(InputVector2);
-            parsers[typeof(Vector3)] = new Func<string, Vector3>(InputVector3);
-            parsers[typeof(Vector4)] = new Func<string, Vector4>(InputVector4);
-            parsers[typeof(Vector2Int)] = new Func<string, Vector2Int>(InputVector2Int);
-            parsers[typeof(Vector3Int)] = new Func<string, Vector3Int>(InputVector3Int);
-            parsers[typeof(Color32[])] = new Func<string, Color32[]>(InputColor32Array);
-            parsers[typeof(Vector2[])] = new Func<string, Vector2[]>(InputVector2Array);
-            parsers[typeof(Vector3[])] = new Func<string, Vector3[]>(InputVector3Array);
-            parsers[typeof(Vector4[])] = new Func<string, Vector4[]>(InputVector4Array);
-            parsers[typeof(Vector2Int[])] = new Func<string, Vector2Int[]>(InputVector2IntArray);
-            parsers[typeof(Vector3Int[])] = new Func<string, Vector3Int[]>(InputVector3IntArray);
+            parsers[typeof(Color32)] = new Func<string, Color32>(ParseColor32);
+            parsers[typeof(Vector2)] = new Func<string, Vector2>(ParseVector2);
+            parsers[typeof(Vector3)] = new Func<string, Vector3>(ParseVector3);
+            parsers[typeof(Vector4)] = new Func<string, Vector4>(ParseVector4);
+            parsers[typeof(Vector2Int)] = new Func<string, Vector2Int>(ParseVector2Int);
+            parsers[typeof(Vector3Int)] = new Func<string, Vector3Int>(ParseVector3Int);
+            parsers[typeof(Color32[])] = new Func<string, Color32[]>(ParseColor32Array);
+            parsers[typeof(Vector2[])] = new Func<string, Vector2[]>(ParseVector2Array);
+            parsers[typeof(Vector3[])] = new Func<string, Vector3[]>(ParseVector3Array);
+            parsers[typeof(Vector4[])] = new Func<string, Vector4[]>(ParseVector4Array);
+            parsers[typeof(Vector2Int[])] = new Func<string, Vector2Int[]>(ParseVector2IntArray);
+            parsers[typeof(Vector3Int[])] = new Func<string, Vector3Int[]>(ParseVector3IntArray);
         }
 
         public static string Color(this string result, string format)
@@ -51,19 +51,23 @@ namespace Astraia
             return "<color={0}>{1}</color>".Format(colors.GetValueOrDefault(format[0], format), result);
         }
 
-        public static T Parse<T>(this XorEx[] reason, int index)
+        public static T Parse<T>(this Bytes[] reason, int index)
         {
-            if (reason == null) return default;
-            var value = Text.GetString(reason[index]);
-            if (parsers.TryGetValue(typeof(T), out var func))
+            if (reason != null)
             {
-                return ((Func<string, T>)func).Invoke(value);
+                var value = Text.GetString(reason[index]);
+                if (parsers.TryGetValue(typeof(T), out var func))
+                {
+                    return ((Func<string, T>)func).Invoke(value);
+                }
+
+                return (T)Form.Convert(value, typeof(T));
             }
 
-            return value.InputString(typeof(T)) is T result ? result : default;
+            return default;
         }
 
-        private static Color32 InputColor32(this string reason)
+        private static Color32 ParseColor32(this string reason)
         {
             var points = reason.Split(',');
             var x = byte.Parse(points[0]);
@@ -73,7 +77,7 @@ namespace Astraia
             return new Color32(x, y, z, a);
         }
 
-        private static Vector2 InputVector2(this string reason)
+        private static Vector2 ParseVector2(this string reason)
         {
             var points = reason.Split(',');
             var x = float.Parse(points[0]);
@@ -81,7 +85,7 @@ namespace Astraia
             return new Vector2(x, y);
         }
 
-        private static Vector3 InputVector3(this string reason)
+        private static Vector3 ParseVector3(this string reason)
         {
             var points = reason.Split(',');
             var x = float.Parse(points[0]);
@@ -90,7 +94,7 @@ namespace Astraia
             return new Vector3(x, y, z);
         }
 
-        private static Vector4 InputVector4(this string reason)
+        private static Vector4 ParseVector4(this string reason)
         {
             var points = reason.Split(',');
             var x = float.Parse(points[0]);
@@ -100,7 +104,7 @@ namespace Astraia
             return new Vector4(x, y, z, a);
         }
 
-        private static Vector2Int InputVector2Int(this string reason)
+        private static Vector2Int ParseVector2Int(this string reason)
         {
             var points = reason.Split(',');
             var x = int.Parse(points[0]);
@@ -108,7 +112,7 @@ namespace Astraia
             return new Vector2Int(x, y);
         }
 
-        private static Vector3Int InputVector3Int(this string reason)
+        private static Vector3Int ParseVector3Int(this string reason)
         {
             var points = reason.Split(',');
             var x = int.Parse(points[0]);
@@ -117,93 +121,49 @@ namespace Astraia
             return new Vector3Int(x, y, z);
         }
 
-        private static Color32[] InputColor32Array(this string reason)
+        private static Color32[] ParseColor32Array(this string reason)
         {
-            return reason.InputArray().Select(InputColor32).ToArray();
+            return reason.Splits().Select(ParseColor32).ToArray();
         }
 
-        private static Vector2[] InputVector2Array(this string reason)
+        private static Vector2[] ParseVector2Array(this string reason)
         {
-            return reason.InputArray().Select(InputVector2).ToArray();
+            return reason.Splits().Select(ParseVector2).ToArray();
         }
 
-        private static Vector3[] InputVector3Array(this string reason)
+        private static Vector3[] ParseVector3Array(this string reason)
         {
-            return reason.InputArray().Select(InputVector3).ToArray();
+            return reason.Splits().Select(ParseVector3).ToArray();
         }
 
-        private static Vector4[] InputVector4Array(this string reason)
+        private static Vector4[] ParseVector4Array(this string reason)
         {
-            return reason.InputArray().Select(InputVector4).ToArray();
+            return reason.Splits().Select(ParseVector4).ToArray();
         }
 
-        private static Vector2Int[] InputVector2IntArray(this string reason)
+        private static Vector2Int[] ParseVector2IntArray(this string reason)
         {
-            return reason.InputArray().Select(InputVector2Int).ToArray();
+            return reason.Splits().Select(ParseVector2Int).ToArray();
         }
 
-        private static Vector3Int[] InputVector3IntArray(this string reason)
+        private static Vector3Int[] ParseVector3IntArray(this string reason)
         {
-            return reason.InputArray().Select(InputVector3Int).ToArray();
+            return reason.Splits().Select(ParseVector3Int).ToArray();
         }
 
-        private static List<string> InputArray(this string reason)
+        private static string[] Splits(this string reason)
         {
-            var result = new List<string>();
-            if (!string.IsNullOrEmpty(reason))
+            if (string.IsNullOrEmpty(reason))
             {
-                if (reason.EndsWith(";"))
-                {
-                    reason = reason.Substring(0, reason.Length - 1);
-                }
-
-                result.AddRange(reason.Split(';'));
+                return Array.Empty<string>();
             }
 
-            return result;
-        }
-
-        private static object InputString(this string reason, Type target)
-        {
-            if (string.IsNullOrEmpty(reason) || target == typeof(string))
+            if (reason.EndsWith(';'))
             {
-                return reason;
+                reason = reason.Substring(0, reason.Length - 1);
             }
 
-            if (target.IsEnum)
-            {
-                return Enum.Parse(target, reason);
-            }
-
-            if (target.IsPrimitive)
-            {
-                return Convert.ChangeType(reason, target);
-            }
-
-            if (target.IsArray)
-            {
-                var parts = reason.Split(';');
-                var member = target.GetElementType()!;
-                var result = Array.CreateInstance(member, parts.Length);
-                for (var i = 0; i < parts.Length; i++)
-                {
-                    result.SetValue(parts[i].InputString(member), i);
-                }
-
-                return result;
-            }
-            else
-            {
-                var parts = reason.Split(',');
-                var member = target.GetFields(Find.Instance);
-                var result = Activator.CreateInstance(target);
-                for (var i = 0; i < parts.Length; i++)
-                {
-                    member[i].SetValue(result, parts[i].InputString(member[i].FieldType));
-                }
-
-                return result;
-            }
+            return reason.Split(';');
         }
 
         public static Position ToPosition(this Vector2 position)

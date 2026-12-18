@@ -202,13 +202,7 @@ namespace Astraia
         {
             if (value != null)
             {
-                var result = 23;
-                foreach (var c in value.FullName!)
-                {
-                    result = result * 31 + c;
-                }
-
-                return result;
+                return value.FullName.GetHash();
             }
 
             return 0;
