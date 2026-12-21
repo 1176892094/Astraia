@@ -28,7 +28,7 @@ namespace Astraia
 
         private void LateUpdate()
         {
-            TimeManager.ElapseUpdate(Time.unscaledTime);
+            TimeManager.ElapseUpdate(Time.unscaledTimeAsDouble);
         }
 
         private void FixedUpdate()

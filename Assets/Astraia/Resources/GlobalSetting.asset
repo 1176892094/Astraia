@@ -47,7 +47,7 @@ MonoBehaviour:
   BuildTarget: 9
   AssetVersion: 100
   RemotePath: http://192.168.0.4:8000/Documents/GitHub/Astraia-Game/AssetBundles
-  UseSimulate: 1
+  UseSimulate: 0
   TextAssets:
   - {fileID: 8449695024802945918}
   - {fileID: -2960232863454612889}
