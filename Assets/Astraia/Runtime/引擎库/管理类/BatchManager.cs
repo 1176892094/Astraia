@@ -22,6 +22,10 @@ namespace Astraia
 {
     public static partial class AssetManager
     {
+        private const int CLIENT = 1;
+        private const int STREAM = 2;
+        private const int SERVER = 3;
+
         public static event Action<long> OnLoadBatch;
         public static event Action<string, long> OnBatchUpdate;
         public static event Action<string, bool> OnBatchComplete;
@@ -30,19 +34,18 @@ namespace Astraia
         {
             Directory.CreateDirectory(GlobalSetting.PersistentData);
 
-            var streamResult = await LoadManifestFromStreamingAsync();
-            var clientResult = await LoadManifestFromPersistentAsync();
-            var serverResult = await LoadManifestFromServerAsync();
+            var clientResult = await LoadManifestFromClientAsync(CLIENT);
+            var streamResult = await LoadManifestFromStreamAsync(STREAM);
+            var serverResult = await LoadManifestFromServerAsync(SERVER);
 
             verified = SelectManifest(streamResult, clientResult, serverResult);
-
-            if (!verified.IsLoaded)
+            if (verified.Id <= CLIENT)
             {
                 OnBatchComplete?.Invoke("启动本地资源加载。", false);
                 return;
             }
 
-            if (!verified.IsRemote && clientResult.Version > verified.Version)
+            if (clientResult.Version > verified.Version)
             {
                 OnBatchComplete?.Invoke("本地资源无需更新。", true);
                 return;
@@ -81,18 +84,11 @@ namespace Astraia
                 }
             }
 
-            var success = await DownloadBundlesAsync(toDownload, verified.IsRemote);
+            var success = await DownloadBundlesAsync(verified.Id, toDownload);
             if (success)
             {
                 await SaveManifestToPersistentAsync(verified);
-                if (verified.IsRemote)
-                {
-                    OnBatchComplete?.Invoke("更新完成！", true);
-                }
-                else
-                {
-                    OnBatchComplete?.Invoke("复制本地资源加载。", false);
-                }
+                OnBatchComplete?.Invoke(verified.Id == SERVER ? "更新完成！" : "本地资源无需更新。", true);
             }
             else
             {
@@ -100,7 +96,7 @@ namespace Astraia
             }
         }
 
-        private static async Task<bool> DownloadBundlesAsync(Dictionary<string, Bundle> toDownload, bool isRemote)
+        private static async Task<bool> DownloadBundlesAsync(int id, Dictionary<string, Bundle> toDownload)
         {
             try
             {
@@ -115,7 +111,7 @@ namespace Astraia
                 using var semaphore = new SemaphoreSlim(5);
                 foreach (var name in toDownload.Keys)
                 {
-                    downloadTasks.Add(DownloadBundleAsync(name, isRemote, downloadBytes, semaphore));
+                    downloadTasks.Add(DownloadBundleAsync(id, name, downloadBytes, semaphore));
                 }
 
                 var successes = await Task.WhenAll(downloadTasks);
@@ -127,7 +123,7 @@ namespace Astraia
             }
         }
 
-        private static async Task<bool> DownloadBundleAsync(string name, bool isRemote, Dictionary<string, long> downloadBytes, SemaphoreSlim semaphore)
+        private static async Task<bool> DownloadBundleAsync(int id, string name, Dictionary<string, long> downloadBytes, SemaphoreSlim semaphore)
         {
             await semaphore.WaitAsync();
             try
@@ -139,8 +135,8 @@ namespace Astraia
                         await Task.Delay(200 * retry);
                     }
 
-                    var path = isRemote ? BuildRemotePath(name) : BuildStreamingPath(name);
-                    var data = await ReadBundleDataAsync(name, path, isRemote, downloadBytes);
+                    var path = id == SERVER ? BuildRemotePath(name) : BuildStreamingPath(name);
+                    var data = await ReadBundleDataAsync(id, name, path, downloadBytes);
                     if (data != null && data.Length != 0)
                     {
                         await File.WriteAllBytesAsync(BuildPersistentPath(name), data);
@@ -157,9 +153,9 @@ namespace Astraia
             }
         }
 
-        private static async Task<byte[]> ReadBundleDataAsync(string name, string path, bool isRemote, Dictionary<string, long> downloadBytes)
+        private static async Task<byte[]> ReadBundleDataAsync(int id, string name, string path, Dictionary<string, long> downloadBytes)
         {
-            if (isRemote)
+            if (id == SERVER)
             {
                 using var request = UnityWebRequest.Get(path);
                 var operation = request.SendWebRequest();
@@ -224,23 +220,23 @@ namespace Astraia
 #endif
         }
 
-        private static async Task<Verified> LoadManifestFromStreamingAsync()
-        {
-            var path = GlobalSetting.StreamingAsset.Format(GlobalSetting.VERIFY);
-            var json = await ReadTextAsync(path);
-            return LoadManifestFromJson(json, false);
-        }
-
-        private static async Task<Verified> LoadManifestFromPersistentAsync()
+        private static async Task<Verified> LoadManifestFromClientAsync(int id)
         {
             var path = GlobalSetting.PersistentPath.Format(GlobalSetting.VERIFY);
             var json = File.Exists(path) ? await File.ReadAllTextAsync(path) : null;
-            return LoadManifestFromJson(json, false);
+            return LoadManifestFromJson(id, json);
         }
 
-        private static async Task<Verified> LoadManifestFromServerAsync()
+        private static async Task<Verified> LoadManifestFromStreamAsync(int id)
         {
-            if (GlobalSetting.Simulation)
+            var path = GlobalSetting.StreamingAsset.Format(GlobalSetting.VERIFY);
+            var json = await ReadTextAsync(path);
+            return LoadManifestFromJson(id, json);
+        }
+
+        private static async Task<Verified> LoadManifestFromServerAsync(int id)
+        {
+            if (GlobalSetting.Instance.AssetSetting != AssetSetting.Remote)
             {
                 return default;
             }
@@ -265,7 +261,7 @@ namespace Astraia
                     break;
                 }
 
-                return LoadManifestFromJson(json, true);
+                return LoadManifestFromJson(id, json);
             }
             catch (Exception e)
             {
@@ -273,12 +269,12 @@ namespace Astraia
             }
         }
 
-        private static Verified LoadManifestFromJson(string json, bool remote)
+        private static Verified LoadManifestFromJson(int id, string json)
         {
             var bundles = new Dictionary<string, Bundle>();
             if (string.IsNullOrEmpty(json))
             {
-                return new Verified(-1, bundles, false, remote);
+                return new Verified(0, 0, bundles);
             }
 
             var result = JsonManager.FromJson<Package>(json);
@@ -291,38 +287,36 @@ namespace Astraia
                 }
             }
 
-            return new Verified(result.Version, bundles, true, remote);
+            return new Verified(id, result.Version, bundles);
         }
 
         private static Verified SelectManifest(Verified stream, Verified client, Verified server)
         {
-            if (server.IsLoaded)
+            if (server.Id != 0)
             {
                 return server.Version > stream.Version ? server : stream;
             }
 
-            if (client.IsLoaded)
+            if (client.Id != 0)
             {
                 return client.Version > stream.Version ? client : stream;
             }
 
-            return stream.IsLoaded ? stream : default;
+            return stream.Id != 0 ? stream : default;
         }
     }
 
     internal readonly struct Verified
     {
+        public readonly int Id;
         public readonly int Version;
-        public readonly bool IsLoaded;
-        public readonly bool IsRemote;
         public readonly Dictionary<string, Bundle> Bundles;
 
-        public Verified(int version, Dictionary<string, Bundle> bundles, bool isLoaded, bool isRemote)
+        public Verified(int id, int version, Dictionary<string, Bundle> bundles)
         {
+            Id = id;
             Version = version;
             Bundles = bundles;
-            IsLoaded = isLoaded;
-            IsRemote = isRemote;
         }
     }
 

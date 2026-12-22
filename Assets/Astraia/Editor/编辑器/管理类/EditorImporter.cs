@@ -107,7 +107,7 @@ namespace Astraia
         {
             var watch = Stopwatch.StartNew();
             var directory = Directory.CreateDirectory(GlobalSetting.BuildFolder);
-            if (!GlobalSetting.Instance.UseSteaming)
+            if (GlobalSetting.Instance.AssetSetting != AssetSetting.Stream)
             {
                 Directory.CreateDirectory(GlobalSetting.BuildVersion);
             }
@@ -122,14 +122,14 @@ namespace Astraia
                     var newHash = JsonManager.ComputeHash(item.FullName);
                     package.Bundles.Add(new Bundle(item.Length, item.Name, newHash));
 
-                    if (!GlobalSetting.Instance.UseSteaming)
+                    if (GlobalSetting.Instance.AssetSetting != AssetSetting.Stream)
                     {
-                        File.Copy(item.FullName, GlobalSetting.BuildBundles.Format(item.Name), true);
+                        File.Copy(item.FullName, GlobalSetting.BuildPackage.Format(item.Name), true);
                     }
                 }
             }
 
-            File.WriteAllText(GlobalSetting.BuildPackage, JsonManager.ToJson(package));
+            File.WriteAllText(GlobalSetting.BuildTarget, JsonManager.ToJson(package));
             watch.Stop();
             AssetDatabase.Refresh();
             Debug.Log("构建 AssetBundle 完成。耗时: <color=#00FF00>{0:F2}</color> 秒".Format(watch.ElapsedMilliseconds / 1000F));

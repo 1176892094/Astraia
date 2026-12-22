@@ -47,8 +47,6 @@ MonoBehaviour:
   AssetPlatform: 9
   AssetVersion: 100
   AssetService: http://192.168.0.4:8000/Documents/GitHub/Astraia-Game/AssetBundles
-  UseSteaming: 1
-  UseSimulation: 1
   TextAssets:
   - {fileID: 8449695024802945918}
   - {fileID: -2960232863454612889}
@@ -56,6 +54,7 @@ MonoBehaviour:
   - {fileID: -2960232863454612892}
   - {fileID: -2960232863454612890}
   - {fileID: 8449695024802945919}
+  AssetSetting: 0
   AssetOptions: 256
   ignoreAssets: []
   sceneAssets:
