@@ -35,33 +35,25 @@ namespace Astraia
         public const string VERIFY = "AssetBundle.json";
         public const string BUNDLE = "Assets/AssetBundles";
 
-#if ODIN_INSPECTOR
-        [EnumToggleButtons]
-#endif
-        public AssetPlatform BuildTarget = AssetPlatform.StandaloneWindows;
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public int AssetVersion;
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public string RemotePath = "https://cdn.jsdelivr.net/gh/1176892094/AssetBundles@main";
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public bool UseSimulate = true;
-#if ODIN_INSPECTOR
-        [PropertyOrder(1)]
-#endif
-        public UnityEngine.TextAsset[] TextAssets;
+        public AssetPlatform AssetPlatform = AssetPlatform.StandaloneWindows;
 
-        public static string TargetPlatform => Instance.BuildTarget.ToString();
+        public int AssetVersion;
+
+        public string AssetService = "https://cdn.jsdelivr.net/gh/1176892094/AssetBundles@main";
+
+        public bool UseSteaming = true;
+
+        public bool UseSimulation = true;
+
+        [HideInInspector] public UnityEngine.TextAsset[] TextAssets;
+
+        public static bool Simulation => Instance.UseSteaming && Instance.UseSimulation;
+        public static string TargetPlatform => Instance.AssetPlatform.ToString();
         public static string PersistentData => Path.Combine(Application.persistentDataPath, "AssetBundles");
         public static string PersistentPath => Path.Combine(Application.persistentDataPath, "AssetBundles", "{0}");
         public static string StreamingAsset => Path.Combine(Application.streamingAssetsPath, TargetPlatform, "{0}");
-        public static string ServerListData => Path.Combine(Instance.RemotePath, TargetPlatform, "{0}");
-        public static string ServerDataPath => Path.Combine(Instance.RemotePath, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
+        public static string ServerListData => Path.Combine(Instance.AssetService, TargetPlatform, "{0}");
+        public static string ServerDataPath => Path.Combine(Instance.AssetService, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
         public static string LoadText(TextAsset asset) => Instance.TextAssets[(int)asset].text;
 #if UNITY_EDITOR
         public const string ASSETS = BUNDLE + "/" + SHEETS + "DataTable.asset";
@@ -72,13 +64,9 @@ namespace Astraia
         public const string PATH_C = "Assets/Scripts/程序集B/数据表/{0}DataTable.cs";
 
 #if ODIN_INSPECTOR
-        [ShowInInspector]
+        [PropertyOrder(-1)]
 #endif
-        public bool useStreaming = true;
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public BuildAssetBundleOptions BuildOptions = BuildAssetBundleOptions.ChunkBasedCompression;
+        public BuildAssetBundleOptions AssetOptions = BuildAssetBundleOptions.ChunkBasedCompression;
 #if ODIN_INSPECTOR
         [PropertyOrder(1)]
 #endif
@@ -90,23 +78,28 @@ namespace Astraia
 #if ODIN_INSPECTOR
         [ShowInInspector]
 #endif
-        private static string BuildFolder => Path.Combine(Environment.CurrentDirectory, "AssetBundles");
+        private static string FolderData => Path.Combine(Environment.CurrentDirectory, "AssetBundles");
 #if ODIN_INSPECTOR
         [ShowInInspector]
 #endif
-        private static string BuildFolderPath => Instance.useStreaming ? Application.streamingAssetsPath : BuildFolder;
+        private static string FolderPath => Instance.UseSteaming ? Application.streamingAssetsPath : FolderData;
 #if ODIN_INSPECTOR
         [ShowInInspector]
 #endif
-        public static string BuildTargetPath => Path.Combine(BuildFolderPath, TargetPlatform, TargetPlatform);
+        public static string BuildFolder => Path.Combine(FolderPath, TargetPlatform, Instance.UseSteaming ? string.Empty : TargetPlatform);
 #if ODIN_INSPECTOR
         [ShowInInspector]
 #endif
-        public static string BuildTargetJson => Path.Combine(BuildFolderPath, TargetPlatform, VERIFY);
+        public static string BuildPackage => Path.Combine(FolderPath, TargetPlatform, VERIFY);
 #if ODIN_INSPECTOR
         [ShowInInspector]
 #endif
-        public static string BuildVersion => Path.Combine(BuildFolderPath, TargetPlatform, Instance.AssetVersion.ToString());
+        public static string BuildVersion => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString());
+#if ODIN_INSPECTOR
+        [ShowInInspector]
+#endif
+        public static string BuildBundles => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
+
 #endif
     }
 

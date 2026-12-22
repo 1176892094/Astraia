@@ -106,23 +106,30 @@ namespace Astraia
         private static void BuildAsset()
         {
             var watch = Stopwatch.StartNew();
-            var build = Directory.CreateDirectory(GlobalSetting.BuildTargetPath);
+            var directory = Directory.CreateDirectory(GlobalSetting.BuildFolder);
+            if (!GlobalSetting.Instance.UseSteaming)
+            {
+                Directory.CreateDirectory(GlobalSetting.BuildVersion);
+            }
 
-            Directory.CreateDirectory(GlobalSetting.BuildVersion);
-            BuildPipeline.BuildAssetBundles(GlobalSetting.BuildTargetPath, GlobalSetting.Instance.BuildOptions, (BuildTarget)GlobalSetting.Instance.BuildTarget);
+            BuildPipeline.BuildAssetBundles(GlobalSetting.BuildFolder, GlobalSetting.Instance.AssetOptions, (BuildTarget)GlobalSetting.Instance.AssetPlatform);
 
             var package = new Package(GlobalSetting.Instance.AssetVersion, new List<Bundle>());
-            foreach (var item in build.GetFiles())
+            foreach (var item in directory.GetFiles())
             {
                 if (item.Extension == string.Empty)
                 {
                     var newHash = JsonManager.ComputeHash(item.FullName);
                     package.Bundles.Add(new Bundle(item.Length, item.Name, newHash));
-                    File.Copy(item.FullName, Path.Combine(GlobalSetting.BuildVersion, item.Name), true);
+
+                    if (!GlobalSetting.Instance.UseSteaming)
+                    {
+                        File.Copy(item.FullName, GlobalSetting.BuildBundles.Format(item.Name), true);
+                    }
                 }
             }
 
-            File.WriteAllText(GlobalSetting.BuildTargetJson, JsonManager.ToJson(package));
+            File.WriteAllText(GlobalSetting.BuildPackage, JsonManager.ToJson(package));
             watch.Stop();
             AssetDatabase.Refresh();
             Debug.Log("构建 AssetBundle 完成。耗时: <color=#00FF00>{0:F2}</color> 秒".Format(watch.ElapsedMilliseconds / 1000F));

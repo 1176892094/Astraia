@@ -28,12 +28,6 @@ namespace Astraia
 
         internal static async void Update()
         {
-            if (GlobalSetting.Instance.UseSimulate)
-            {
-                OnBatchComplete?.Invoke("启动本地资源加载。", false);
-                return;
-            }
-
             Directory.CreateDirectory(GlobalSetting.PersistentData);
 
             var streamResult = await LoadManifestFromStreamingAsync();
@@ -44,11 +38,11 @@ namespace Astraia
 
             if (!verified.IsLoaded)
             {
-                OnBatchComplete?.Invoke("没有找到可用资源。", false);
+                OnBatchComplete?.Invoke("启动本地资源加载。", false);
                 return;
             }
 
-            if (!verified.IsRemote && clientResult.Version >= verified.Version)
+            if (!verified.IsRemote && clientResult.Version > verified.Version)
             {
                 OnBatchComplete?.Invoke("本地资源无需更新。", true);
                 return;
@@ -91,7 +85,14 @@ namespace Astraia
             if (success)
             {
                 await SaveManifestToPersistentAsync(verified);
-                OnBatchComplete?.Invoke("更新完成！", true);
+                if (verified.IsRemote)
+                {
+                    OnBatchComplete?.Invoke("更新完成！", true);
+                }
+                else
+                {
+                    OnBatchComplete?.Invoke("复制本地资源加载。", false);
+                }
             }
             else
             {
@@ -239,6 +240,11 @@ namespace Astraia
 
         private static async Task<Verified> LoadManifestFromServerAsync()
         {
+            if (GlobalSetting.Simulation)
+            {
+                return default;
+            }
+
             var path = GlobalSetting.ServerListData.Format(GlobalSetting.VERIFY);
             var json = string.Empty;
             try
