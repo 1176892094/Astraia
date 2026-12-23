@@ -25,7 +25,13 @@ namespace Astraia
 
         public static string GetName(this MethodDefinition self, string name)
         {
-            return self.Name + name;
+            name = self.Name + name;
+            foreach (var pd in self.Parameters)
+            {
+                name += "_".Concat(pd.ParameterType.Name);
+            }
+
+            return name;
         }
 
         public static bool Is(this TypeReference self, Type t)

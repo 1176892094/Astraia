@@ -56,14 +56,14 @@ MonoBehaviour:
   - {fileID: -2960232863454612890}
   - {fileID: 8449695024802945919}
   AssetOptions: 256
-  ignoreAssets:
+  IgnoreAssets:
   - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
-  sceneAssets:
+  SceneAssets:
   - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
-  - {fileID: 102900000, guid: d997d30491f12460a83474cffc127ae4, type: 3}
-  - {fileID: 102900000, guid: 7ee700e87bf3541bdadae33287525107, type: 3}
-  - {fileID: 102900000, guid: 40d95e4e2b8594e018558d8d142f3b06, type: 3}
-  - {fileID: 0}
+  - {fileID: 102900000, guid: 72f972b45ddfd40368d91c06eddeedc2, type: 3}
+  - {fileID: 102900000, guid: 616b5df8742c64664935950392f6d451, type: 3}
+  - {fileID: 102900000, guid: e091640c04e2c48e5ac8ebd91496b452, type: 3}
+  - {fileID: 102900000, guid: 097342d00018a463ba1e174fe5872283, type: 3}
 --- !u!49 &8449695024802945918
 TextAsset:
   m_ObjectHideFlags: 0
