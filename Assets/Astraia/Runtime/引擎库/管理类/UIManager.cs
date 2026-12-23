@@ -202,7 +202,7 @@ namespace Astraia
         {
             if (value != null)
             {
-                return value.FullName.GetHash();
+                return value.FullName.ToInt();
             }
 
             return 0;

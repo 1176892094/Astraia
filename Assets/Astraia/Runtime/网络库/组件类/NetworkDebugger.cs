@@ -170,17 +170,17 @@ namespace Astraia.Net
             foreach (var pools in poolData.GroupBy(x => x.Type.Assembly))
             {
                 GUILayout.BeginVertical("Box");
-                GUILayout.Label(pools.Key.GetName().Name.Align(50) + message, GUILayout.Height(20));
+                GUILayout.Label(pools.Key.GetName().Name.Min(50) + message, GUILayout.Height(20));
                 foreach (var pool in pools)
                 {
                     var result = string.Empty;
                     if (pool.Path.IsNullOrEmpty())
                     {
-                        result += pool.Type.Name.Align(50, "...  ");
+                        result += pool.Type.Name.Min(50, "...  ");
                     }
                     else
                     {
-                        result += "{0} - {1}".Format(pool.Type.Name, pool.Path).Align(50, "...  ");
+                        result += "{0} - {1}".Format(pool.Type.Name, pool.Path).Min(50, "...  ");
                     }
 
                     if (pool is Pool)
@@ -189,10 +189,10 @@ namespace Astraia.Net
                     }
                     else
                     {
-                        result += pool.Release.ToString().Align(10);
-                        result += pool.Acquire.ToString().Align(10);
-                        result += pool.Dequeue.ToString().Align(10);
-                        result += pool.Enqueue.ToString().Align(10);
+                        result += pool.Release.ToString().Min(10);
+                        result += pool.Acquire.ToString().Min(10);
+                        result += pool.Dequeue.ToString().Min(10);
+                        result += pool.Enqueue.ToString().Min(10);
                     }
 
                     GUILayout.Label(result, GUILayout.Height(20));
@@ -458,10 +458,10 @@ namespace Astraia.Net
             public override string ToString()
             {
                 var result = string.Empty;
-                result += Release.ToString().Align(10);
-                result += PrettyBytes(Acquire).Align(10);
-                result += Dequeue.ToString().Align(10);
-                result += PrettyBytes(Enqueue).Align(10);
+                result += Release.ToString().Min(10);
+                result += PrettyBytes(Acquire).Min(10);
+                result += Dequeue.ToString().Min(10);
+                result += PrettyBytes(Enqueue).Min(10);
                 return result;
             }
         }

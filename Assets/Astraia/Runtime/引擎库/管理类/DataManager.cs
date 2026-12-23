@@ -95,7 +95,7 @@ namespace Astraia
 
         public TData Get(string key)
         {
-            return items.GetValueOrDefault(key.GetHash());
+            return items.GetValueOrDefault(key.ToInt());
         }
 
         public ICollection<TData> GetTable()
@@ -120,7 +120,7 @@ namespace Astraia
             }
             else if (key.IsClass)
             {
-                items.Add(item.GetValue<string>(name).GetHash(), item);
+                items.Add(item.GetValue<string>(name).ToInt(), item);
             }
         }
     }

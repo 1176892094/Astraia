@@ -56,7 +56,7 @@ namespace Astraia
         public static string StreamingAsset => Path.Combine(Application.streamingAssetsPath, TargetPlatform, "{0}");
         public static string ServerListData => Path.Combine(Instance.AssetService, TargetPlatform, "{0}");
         public static string ServerDataPath => Path.Combine(Instance.AssetService, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
-        public static string LoadText(TextAsset asset) => Instance.TextAssets[(int)asset].text;
+        public static string GetData(TextAsset asset) => Instance.TextAssets[(int)asset].text;
 #if UNITY_EDITOR
         public const string ASSETS = BUNDLE + "/" + SHEETS + "DataTable.asset";
         public const string ASMDEF = "Assets/Scripts/程序集B/" + DEFINE + ".asmdef";

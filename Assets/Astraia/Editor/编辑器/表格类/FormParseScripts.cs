@@ -53,7 +53,7 @@ namespace Astraia
 
                 IsLoading = true;
                 var instance = false;
-                formItem.Add(GlobalSetting.ASMDEF, GlobalSetting.LoadText(TextAsset.程序集).Replace("REPLACE", GlobalSetting.DEFINE));
+                formItem.Add(GlobalSetting.ASMDEF, GlobalSetting.GetData(TextAsset.程序集).Replace("REPLACE", GlobalSetting.DEFINE));
                 foreach (var item in formItem)
                 {
                     instance |= await Task.Run(() => WriteScripts(item.Key, item.Value));
@@ -140,7 +140,7 @@ namespace Astraia
         private static (string, string) WriteTable(string className, Dictionary<string, string> fields)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.LoadText(TextAsset.数据表).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(TextAsset.数据表).Replace("Template", className);
             var count = 0;
             foreach (var field in fields)
             {
@@ -186,7 +186,7 @@ namespace Astraia
         private static (string, string) WriteStruct(string className, string classType)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.LoadText(TextAsset.结构体).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(TextAsset.结构体).Replace("Template", className);
 
             var members = classType.Substring(1, classType.IndexOf('}') - 1).Split(',');
             foreach (var member in members)
@@ -207,7 +207,7 @@ namespace Astraia
         private static (string, string) WriteEnum(string className, IEnumerable<string> members, bool isFlags)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.LoadText(TextAsset.枚举类).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(TextAsset.枚举类).Replace("Template", className);
 
             foreach (var member in members)
             {

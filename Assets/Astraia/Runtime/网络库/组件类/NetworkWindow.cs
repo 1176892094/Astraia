@@ -143,9 +143,9 @@ namespace Astraia.Net
 
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
                 GUILayout.BeginVertical("Box");
-                GUILayout.Label("Astraia.Net".Align(50) + "每秒数量\t每秒大小\t累计数量\t累计大小", GUILayout.Height(20));
-                GUILayout.Label("NetworkSend".Align(50) + (NetworkManager.isServer ? serverSend : clientSend), GUILayout.Height(20));
-                GUILayout.Label("NetworkData".Align(50) + (NetworkManager.isServer ? serverData : clientData), GUILayout.Height(20));
+                GUILayout.Label("Astraia.Net".Min(50) + "每秒数量\t每秒大小\t累计数量\t累计大小", GUILayout.Height(20));
+                GUILayout.Label("NetworkSend".Min(50) + (NetworkManager.isServer ? serverSend : clientSend), GUILayout.Height(20));
+                GUILayout.Label("NetworkData".Min(50) + (NetworkManager.isServer ? serverData : clientData), GUILayout.Height(20));
                 GUILayout.EndVertical();
                 Repaint(Send.Values, "每秒发送\t每秒发送\t累计发送\t累计发送");
                 Repaint(Data.Values, "每秒接收\t每秒接收\t累计接收\t累计接收");
@@ -489,8 +489,8 @@ namespace Astraia.Net
                 }
 
                 var result = string.Empty;
-                result += "{0}: {1}".Format(reason, PrettyBytes(memory)).Align(30);
-                result += "Min: {0}".Format(PrettyBytes(minMemory[key])).Align(20);
+                result += "{0}: {1}".Format(reason, PrettyBytes(memory)).Min(30);
+                result += "Min: {0}".Format(PrettyBytes(minMemory[key])).Min(20);
                 result += "Max: {0}".Format(PrettyBytes(maxMemory[key]));
                 GUILayout.Label(result);
             }
@@ -504,18 +504,18 @@ namespace Astraia.Net
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
                 GUILayout.BeginVertical();
 
-                GUILayout.Label("当前日期:".Align(20) + DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss"));
-                GUILayout.Label("游戏总帧:".Align(20) + Time.frameCount);
-                GUILayout.Label("时间总长:".Align(20) + Time.realtimeSinceStartup.ToString("F"));
-                GUILayout.Label("时间流速:".Align(20) + Time.timeScale.ToString("F"));
-                GUILayout.Label("游戏时间:".Align(20) + Time.time.ToString("F"));
-                GUILayout.Label("游戏间隔:".Align(20) + Time.deltaTime.ToString("F"));
-                GUILayout.Label("游戏时间(U):".Align(20) + Time.unscaledTime.ToString("F"));
-                GUILayout.Label("游戏间隔(U):".Align(20) + Time.unscaledDeltaTime.ToString("F"));
-                GUILayout.Label("物理时间:".Align(20) + Time.fixedTime.ToString("F"));
-                GUILayout.Label("物理间隔:".Align(20) + Time.fixedDeltaTime.ToString("F"));
-                GUILayout.Label("物理时间(U):".Align(20) + Time.fixedUnscaledTime.ToString("F"));
-                GUILayout.Label("物理间隔(U):".Align(20) + Time.fixedUnscaledDeltaTime.ToString("F"));
+                GUILayout.Label("当前日期:".Min(20) + DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss"));
+                GUILayout.Label("游戏总帧:".Min(20) + Time.frameCount);
+                GUILayout.Label("时间总长:".Min(20) + Time.realtimeSinceStartup.ToString("F"));
+                GUILayout.Label("时间流速:".Min(20) + Time.timeScale.ToString("F"));
+                GUILayout.Label("游戏时间:".Min(20) + Time.time.ToString("F"));
+                GUILayout.Label("游戏间隔:".Min(20) + Time.deltaTime.ToString("F"));
+                GUILayout.Label("游戏时间(U):".Min(20) + Time.unscaledTime.ToString("F"));
+                GUILayout.Label("游戏间隔(U):".Min(20) + Time.unscaledDeltaTime.ToString("F"));
+                GUILayout.Label("物理时间:".Min(20) + Time.fixedTime.ToString("F"));
+                GUILayout.Label("物理间隔:".Min(20) + Time.fixedDeltaTime.ToString("F"));
+                GUILayout.Label("物理时间(U):".Min(20) + Time.fixedUnscaledTime.ToString("F"));
+                GUILayout.Label("物理间隔(U):".Min(20) + Time.fixedUnscaledDeltaTime.ToString("F"));
 
                 GUILayout.EndVertical();
                 GUILayout.EndScrollView();
@@ -571,20 +571,20 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                GUILayout.Label("设备标识: ".Align(20) + SystemInfo.deviceUniqueIdentifier);
-                GUILayout.Label("操作系统: ".Align(20) + SystemInfo.operatingSystem);
-                GUILayout.Label("设备模式: ".Align(20) + SystemInfo.deviceModel);
-                GUILayout.Label("设备名称: ".Align(20) + SystemInfo.deviceName);
-                GUILayout.Label("设备类型: ".Align(20) + SystemInfo.deviceType);
-                GUILayout.Label("设备内存: ".Align(20) + SystemInfo.systemMemorySize + "MB");
-                GUILayout.Label("显卡标识: ".Align(20) + SystemInfo.graphicsDeviceID);
-                GUILayout.Label("显卡名称: ".Align(20) + SystemInfo.graphicsDeviceName);
-                GUILayout.Label("显卡类型: ".Align(20) + SystemInfo.graphicsDeviceType);
-                GUILayout.Label("显卡内存: ".Align(20) + SystemInfo.graphicsMemorySize + "MB");
-                GUILayout.Label("处理器: ".Align(20) + SystemInfo.processorType);
-                GUILayout.Label("处理器数量: ".Align(20) + SystemInfo.processorCount);
-                GUILayout.Label("供应商: ".Align(20) + SystemInfo.graphicsDeviceVendor);
-                GUILayout.Label("供应商标识: ".Align(20) + SystemInfo.graphicsDeviceVendorID);
+                GUILayout.Label("设备标识: ".Min(20) + SystemInfo.deviceUniqueIdentifier);
+                GUILayout.Label("操作系统: ".Min(20) + SystemInfo.operatingSystem);
+                GUILayout.Label("设备模式: ".Min(20) + SystemInfo.deviceModel);
+                GUILayout.Label("设备名称: ".Min(20) + SystemInfo.deviceName);
+                GUILayout.Label("设备类型: ".Min(20) + SystemInfo.deviceType);
+                GUILayout.Label("设备内存: ".Min(20) + SystemInfo.systemMemorySize + "MB");
+                GUILayout.Label("显卡标识: ".Min(20) + SystemInfo.graphicsDeviceID);
+                GUILayout.Label("显卡名称: ".Min(20) + SystemInfo.graphicsDeviceName);
+                GUILayout.Label("显卡类型: ".Min(20) + SystemInfo.graphicsDeviceType);
+                GUILayout.Label("显卡内存: ".Min(20) + SystemInfo.graphicsMemorySize + "MB");
+                GUILayout.Label("处理器: ".Min(20) + SystemInfo.processorType);
+                GUILayout.Label("处理器数量: ".Min(20) + SystemInfo.processorCount);
+                GUILayout.Label("供应商: ".Min(20) + SystemInfo.graphicsDeviceVendor);
+                GUILayout.Label("供应商标识: ".Min(20) + SystemInfo.graphicsDeviceVendorID);
                 GUILayout.EndScrollView();
 
                 GUILayout.BeginHorizontal();
@@ -619,26 +619,26 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                GUILayout.Label("设备分辨率: ".Align(20) + Screen.currentResolution);
-                GUILayout.Label("程序分辨率: ".Align(20) + "{0} x {1}".Format(Screen.width, Screen.height));
-                GUILayout.Label("屏幕模式: ".Align(20) + Screen.fullScreenMode);
-                GUILayout.Label("图形质量: ".Align(20) + QualitySettings.names[QualitySettings.GetQualityLevel()]);
-                GUILayout.Label("研发版本: ".Align(20) + Application.unityVersion);
-                GUILayout.Label("项目名称: ".Align(20) + Application.productName);
-                GUILayout.Label("项目版本: ".Align(20) + Application.version);
-                GUILayout.Label("运行平台: ".Align(20) + Application.platform);
-                GUILayout.Label("公司名称: ".Align(20) + Application.companyName);
-                GUILayout.Label("项目标识: ".Align(20) + Application.identifier);
-                GUILayout.Label("网络状态: ".Align(20) + (int)Application.internetReachability switch
+                GUILayout.Label("设备分辨率: ".Min(20) + Screen.currentResolution);
+                GUILayout.Label("程序分辨率: ".Min(20) + "{0} x {1}".Format(Screen.width, Screen.height));
+                GUILayout.Label("屏幕模式: ".Min(20) + Screen.fullScreenMode);
+                GUILayout.Label("图形质量: ".Min(20) + QualitySettings.names[QualitySettings.GetQualityLevel()]);
+                GUILayout.Label("研发版本: ".Min(20) + Application.unityVersion);
+                GUILayout.Label("项目名称: ".Min(20) + Application.productName);
+                GUILayout.Label("项目版本: ".Min(20) + Application.version);
+                GUILayout.Label("运行平台: ".Min(20) + Application.platform);
+                GUILayout.Label("公司名称: ".Min(20) + Application.companyName);
+                GUILayout.Label("项目标识: ".Min(20) + Application.identifier);
+                GUILayout.Label("网络状态: ".Min(20) + (int)Application.internetReachability switch
                 {
                     1 => "当前设备通过 蜂窝移动网络 连接到互联网",
                     2 => "当前设备通过 WiFi 或有线网络连接到互联网",
                     _ => "当前设备无法访问互联网",
                 });
-                GUILayout.Label("项目路径: ".Align(20) + Application.dataPath);
-                GUILayout.Label("存储路径: ".Align(20) + Application.persistentDataPath);
-                GUILayout.Label("流动资源路径: ".Align(20) + Application.streamingAssetsPath);
-                GUILayout.Label("临时缓存路径: ".Align(20) + Application.temporaryCachePath);
+                GUILayout.Label("项目路径: ".Min(20) + Application.dataPath);
+                GUILayout.Label("存储路径: ".Min(20) + Application.persistentDataPath);
+                GUILayout.Label("流动资源路径: ".Min(20) + Application.streamingAssetsPath);
+                GUILayout.Label("临时缓存路径: ".Min(20) + Application.temporaryCachePath);
 
                 GUILayout.EndScrollView();
 
