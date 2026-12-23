@@ -190,6 +190,16 @@ namespace Astraia.Net
             writer.WriteBytes(value.Array, value.Offset, value.Count);
         }
 
+        public static void WriteXor32(this MemoryWriter writer, Xor32 value)
+        {
+            writer.WriteInt32(value.Value);
+        }
+
+        public static void WriteXor64(this MemoryWriter writer, Xor64 value)
+        {
+            writer.WriteInt64(value.Value);
+        }
+
         public static void WriteFixation(this MemoryWriter writer, Fixation value)
         {
             writer.WriteInt32(value.value);
@@ -209,7 +219,7 @@ namespace Astraia.Net
 
         public static void WriteDateTime(this MemoryWriter writer, DateTime value)
         {
-            writer.WriteDouble(value.ToOADate());
+            writer.WriteInt64(value.Ticks);
         }
 
         public static void WriteList<T>(this MemoryWriter writer, List<T> values)
@@ -266,6 +276,17 @@ namespace Astraia.Net
             }
 
             writer.WriteString(value.ToString());
+        }
+
+        public static void WriteType(this MemoryWriter writer, Type value)
+        {
+            if (value == null)
+            {
+                writer.WriteString(null);
+                return;
+            }
+
+            writer.WriteString(value.FullName + "," + value.Assembly.GetName().Name);
         }
     }
 }

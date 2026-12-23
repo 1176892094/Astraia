@@ -185,6 +185,16 @@ namespace Astraia.Net
             return count == 0 ? default : reader.ReadArraySegment(checked((int)(count - 1)));
         }
 
+        public static Xor32 ReadXor32(this MemoryReader reader)
+        {
+            return new Xor32(reader.ReadInt32());
+        }
+
+        public static Xor64 ReadXor64(this MemoryReader reader)
+        {
+            return new Xor64(reader.ReadInt64());
+        }
+
         public static Fixation ReadFixation(this MemoryReader reader)
         {
             return new Fixation(reader.ReadInt32());
@@ -204,7 +214,7 @@ namespace Astraia.Net
 
         public static DateTime ReadDateTime(this MemoryReader reader)
         {
-            return DateTime.FromOADate(reader.ReadDouble());
+            return new DateTime(reader.ReadInt64());
         }
 
         public static List<T> ReadList<T>(this MemoryReader reader)
@@ -256,6 +266,12 @@ namespace Astraia.Net
         {
             var uri = reader.ReadString();
             return string.IsNullOrWhiteSpace(uri) ? null : new Uri(uri);
+        }
+
+        public static Type ReadType(this MemoryReader reader)
+        {
+            var type = reader.ReadString();
+            return string.IsNullOrWhiteSpace(type) ? null : type.ToType();
         }
     }
 }
