@@ -122,7 +122,7 @@ namespace Astraia
 
         private static void InputField<T>(Component obj, T component, MethodInfo method) where T : Component
         {
-            var cacheType = "TMPro.TMP_InputField,Unity.TextMeshPro".GetCache();
+            var cacheType = "TMPro.TMP_InputField,Unity.TextMeshPro".ToType();
             if (component.TryGetComponent(cacheType, out var inputField))
             {
                 var result = (UnityAction<string>)Delegate.CreateDelegate(typeof(UnityAction<string>), obj, method);

@@ -21,7 +21,7 @@ namespace Astraia
 
         public static void LoadDataTable()
         {
-            var assembly = GlobalSetting.DEFINE.GetAssembly();
+            var assembly = GlobalSetting.DEFINE.ToAssembly();
             if (assembly != null)
             {
                 dataTable.Clear();
