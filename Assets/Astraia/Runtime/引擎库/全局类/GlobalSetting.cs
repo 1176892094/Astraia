@@ -12,12 +12,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
-#if ODIN_INSPECTOR
-using Sirenix.OdinInspector;
-#endif
 
 namespace Astraia
 {
@@ -34,21 +30,12 @@ namespace Astraia
         public const string DEFINE = "HotUpdate.Data";
         public const string VERIFY = "AssetBundle.json";
         public const string BUNDLE = "Assets/AssetBundles";
-#if ODIN_INSPECTOR
-        [EnumToggleButtons]
-#endif
+
         public AssetPlatform AssetPlatform = AssetPlatform.StandaloneWindows;
-
         public int AssetVersion;
-
         public string AssetService = "https://cdn.jsdelivr.net/gh/1176892094/AssetBundles@main";
-
-        [HideInInspector] public UnityEngine.TextAsset[] TextAssets;
-
-#if ODIN_INSPECTOR
-        [EnumToggleButtons]
-#endif
         public AssetSetting AssetSetting = AssetSetting.None;
+        [HideInInspector] public TextAsset[] TextAssets;
 
         public static string TargetPlatform => Instance.AssetPlatform.ToString();
         public static string PersistentData => Path.Combine(Application.persistentDataPath, "AssetBundles");
@@ -56,7 +43,7 @@ namespace Astraia
         public static string StreamingAsset => Path.Combine(Application.streamingAssetsPath, TargetPlatform, "{0}");
         public static string ServerListData => Path.Combine(Instance.AssetService, TargetPlatform, "{0}");
         public static string ServerDataPath => Path.Combine(Instance.AssetService, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
-        public static string GetData(TextAsset asset) => Instance.TextAssets[(int)asset].text;
+        public static string GetData(AssetDocument asset) => Instance.TextAssets[(int)asset].text;
 #if UNITY_EDITOR
         public const string ASSETS = BUNDLE + "/" + SHEETS + "DataTable.asset";
         public const string ASMDEF = "Assets/Scripts/程序集B/" + DEFINE + ".asmdef";
@@ -65,43 +52,16 @@ namespace Astraia
         public const string PATH_B = "Assets/Scripts/程序集B/结构体/{0}.cs";
         public const string PATH_C = "Assets/Scripts/程序集B/数据表/{0}DataTable.cs";
 
-#if ODIN_INSPECTOR
-        [PropertyOrder(-1)]
-#endif
-        public BuildAssetBundleOptions AssetOptions = BuildAssetBundleOptions.ChunkBasedCompression;
-#if ODIN_INSPECTOR
-        [PropertyOrder(1)]
-#endif
-        public List<Object> ignoreAssets = new List<Object>();
-#if ODIN_INSPECTOR
-        [HideInInspector]
-#endif
-        public Object[] sceneAssets = new Object[5];
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        private static string FolderData => Path.Combine(Environment.CurrentDirectory, "AssetBundles");
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        private static string FolderPath => Instance.AssetSetting == AssetSetting.Stream ? Application.streamingAssetsPath : FolderData;
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public static string BuildFolder => Path.Combine(FolderPath, TargetPlatform, Instance.AssetSetting == AssetSetting.Stream ? string.Empty : TargetPlatform);
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public static string BuildTarget => Path.Combine(FolderPath, TargetPlatform, VERIFY);
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public static string BuildVersion => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString());
-#if ODIN_INSPECTOR
-        [ShowInInspector]
-#endif
-        public static string BuildPackage => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
+        [PropertyOrder] public UnityEditor.BuildAssetBundleOptions AssetOptions = UnityEditor.BuildAssetBundleOptions.ChunkBasedCompression;
+        [PropertyOrder] public List<Object> IgnoreAssets = new List<Object>();
+        [HideInInspector] public Object[] SceneAssets = new Object[5];
 
+        [ShowInInspector] private static string FolderData => Path.Combine(Environment.CurrentDirectory, "AssetBundles");
+        [ShowInInspector] private static string FolderPath => Instance.AssetSetting == AssetSetting.Stream ? Application.streamingAssetsPath : FolderData;
+        [ShowInInspector] public static string BuildFolder => Path.Combine(FolderPath, TargetPlatform, Instance.AssetSetting == AssetSetting.Stream ? string.Empty : TargetPlatform);
+        [ShowInInspector] public static string BuildTarget => Path.Combine(FolderPath, TargetPlatform, VERIFY);
+        [ShowInInspector] public static string BuildVersion => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString());
+        [ShowInInspector] public static string BuildPackage => Path.Combine(FolderPath, TargetPlatform, Instance.AssetVersion.ToString(), "{0}");
 #endif
     }
 
@@ -120,7 +80,7 @@ namespace Astraia
         Android = 13
     }
 
-    internal enum TextAsset : byte
+    internal enum AssetDocument : byte
     {
         敏感词,
         数据表,
@@ -129,4 +89,27 @@ namespace Astraia
         结构体,
         编辑器
     }
+
+#if ODIN_INSPECTOR
+    [AttributeUsage(AttributeTargets.All)]
+    public class ButtonAttribute : Sirenix.OdinInspector.ButtonAttribute { }
+
+    [AttributeUsage(AttributeTargets.All)]
+    public class ShowInInspectorAttribute : Sirenix.OdinInspector.ShowInInspectorAttribute { }
+
+    [AttributeUsage(AttributeTargets.All)]
+    public class PropertyOrderAttribute : Sirenix.OdinInspector.PropertyOrderAttribute
+    {
+        public PropertyOrderAttribute() : base(1) { }
+    }
+#else
+    [AttributeUsage(AttributeTargets.All)]
+    public class ButtonAttribute : Attribute { }
+
+    [AttributeUsage(AttributeTargets.All)]
+    public class ShowInInspectorAttribute : Attribute { }
+
+    [AttributeUsage(AttributeTargets.All)]
+    public class PropertyOrderAttribute : Attribute { }
+#endif
 }

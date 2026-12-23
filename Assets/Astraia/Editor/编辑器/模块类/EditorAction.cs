@@ -43,7 +43,7 @@ namespace Astraia
 
         static EditorIcon()
         {
-            var data = Text.Decompress(GlobalSetting.GetData(TextAsset.编辑器));
+            var data = Text.Decompress(GlobalSetting.GetData(AssetDocument.编辑器));
             items = JsonManager.FromJson<List<KeyValue>>(data).ToDictionary(p => p.Key, p => p.Value);
         }
 

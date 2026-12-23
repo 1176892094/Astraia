@@ -20,8 +20,6 @@ namespace Astraia
 {
     internal static class Toolbar
     {
-        private static Object[] scenePaths => GlobalSetting.Instance.sceneAssets;
-
         [MainToolbarElement("Astraia/Preference Setting", defaultDockPosition = MainToolbarDockPosition.Left)]
         public static MainToolbarElement PreferenceSettings()
         {
@@ -95,6 +93,7 @@ namespace Astraia
 
         private static void ShowDropdownMenu(Rect dropDownRect)
         {
+            var scenePaths = GlobalSetting.Instance.SceneAssets;
             var menu = new GenericMenu();
             for (var i = 1; i < scenePaths.Length; i++)
             {
@@ -150,6 +149,7 @@ namespace Astraia
             if (!EditorApplication.isPlaying)
             {
                 var sceneData = AssetDatabase.LoadAssetAtPath<Object>(scene.path);
+                var scenePaths = GlobalSetting.Instance.SceneAssets;
 
                 for (var index = 0; index < scenePaths.Length; index++)
                 {

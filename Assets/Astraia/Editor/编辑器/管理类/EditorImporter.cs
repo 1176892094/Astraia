@@ -72,7 +72,7 @@ namespace Astraia
                 return;
             }
 
-            if (GlobalSetting.Instance.ignoreAssets.Contains(asset))
+            if (GlobalSetting.Instance.IgnoreAssets.Contains(asset))
             {
                 return;
             }

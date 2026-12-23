@@ -16,9 +16,6 @@ using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 #endif
-#if ODIN_INSPECTOR
-using Sirenix.OdinInspector;
-#endif
 
 namespace Astraia.Net
 {
@@ -26,27 +23,16 @@ namespace Astraia.Net
     public sealed class NetworkEntity : Entity
     {
         [SerializeField] internal bool visible;
-#if ODIN_INSPECTOR
-        [ReadOnly]
-#endif
+
         [SerializeField] internal uint assetId;
-#if ODIN_INSPECTOR
-        [ReadOnly]
-#endif
+
         [SerializeField] internal uint sceneId;
-#if ODIN_INSPECTOR
-        [ReadOnly]
-#endif
+
         [SerializeField] internal uint objectId;
-#if ODIN_INSPECTOR
-        [ReadOnly]
-#endif
+
         [SerializeField] internal State state;
-#if ODIN_INSPECTOR
-        [ReadOnly]
-#endif
-        [SerializeField]
-        internal List<NetworkClient> observers = new List<NetworkClient>();
+
+        [SerializeField] internal List<NetworkClient> observers = new List<NetworkClient>();
 
         internal int current;
 

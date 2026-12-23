@@ -53,7 +53,7 @@ namespace Astraia
 
                 IsLoading = true;
                 var instance = false;
-                formItem.Add(GlobalSetting.ASMDEF, GlobalSetting.GetData(TextAsset.程序集).Replace("REPLACE", GlobalSetting.DEFINE));
+                formItem.Add(GlobalSetting.ASMDEF, GlobalSetting.GetData(AssetDocument.程序集).Replace("REPLACE", GlobalSetting.DEFINE));
                 foreach (var item in formItem)
                 {
                     instance |= await Task.Run(() => WriteScripts(item.Key, item.Value));
@@ -140,7 +140,7 @@ namespace Astraia
         private static (string, string) WriteTable(string className, Dictionary<string, string> fields)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.GetData(TextAsset.数据表).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(AssetDocument.数据表).Replace("Template", className);
             var count = 0;
             foreach (var field in fields)
             {
@@ -168,12 +168,8 @@ namespace Astraia
                         fieldType = field.Value.Substring(0, index);
                     }
                 }
-#if ODIN_INSPECTOR
-                builder.AppendFormat("#if ODIN_INSPECTOR && UNITY_EDITOR\n");
-                builder.AppendFormat("\t\t[Sirenix.OdinInspector.ShowInInspector]\n");
-                builder.AppendFormat("#endif\n");
-#endif
-                builder.AppendFormat("\t\tpublic {0} {1} => Bytes.Parse<{0}>({2});\n", fieldType, fieldName, count++);
+
+                builder.AppendFormat("\t\t[ShowInInspector] public {0} {1} => Bytes.Parse<{0}>({2});\n", fieldType, fieldName, count++);
             }
 
             scriptText = scriptText.Replace("//TODO:1", builder.ToString());
@@ -186,7 +182,7 @@ namespace Astraia
         private static (string, string) WriteStruct(string className, string classType)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.GetData(TextAsset.结构体).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(AssetDocument.结构体).Replace("Template", className);
 
             var members = classType.Substring(1, classType.IndexOf('}') - 1).Split(',');
             foreach (var member in members)
@@ -207,7 +203,7 @@ namespace Astraia
         private static (string, string) WriteEnum(string className, IEnumerable<string> members, bool isFlags)
         {
             var builder = HeapManager.Dequeue<StringBuilder>();
-            var scriptText = GlobalSetting.GetData(TextAsset.枚举类).Replace("Template", className);
+            var scriptText = GlobalSetting.GetData(AssetDocument.枚举类).Replace("Template", className);
 
             foreach (var member in members)
             {

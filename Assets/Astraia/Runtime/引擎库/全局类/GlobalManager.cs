@@ -49,7 +49,7 @@ namespace Astraia
         private static void RuntimeInitializeOnLoad()
         {
             Log.Setup(Debug.Log, Debug.LogWarning, Debug.LogError);
-            Fog.SetUp(Text.Decompress(GlobalSetting.GetData(TextAsset.敏感词)));
+            Fog.SetUp(Text.Decompress(GlobalSetting.GetData(AssetDocument.敏感词)));
         }
     }
 }

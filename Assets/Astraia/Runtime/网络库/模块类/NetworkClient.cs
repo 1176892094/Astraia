@@ -12,20 +12,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-#if ODIN_INSPECTOR
-using Sirenix.OdinInspector;
-#endif
 
 namespace Astraia.Net
 {
     [Serializable]
     public sealed class NetworkClient : Connection
     {
-#if ODIN_INSPECTOR
-        [LabelText("@\"Client: \" + clientId")]
-#endif
-        [SerializeField]
-        internal List<NetworkEntity> entities = new List<NetworkEntity>();
+        [SerializeField] internal List<NetworkEntity> entities = new List<NetworkEntity>();
 
         internal int clientId;
         internal bool isReady;
