@@ -166,6 +166,27 @@ namespace Astraia
         }
     }
 
+    [CustomPropertyDrawer(typeof(Deduce))]
+    internal class DeduceDrawer : PropertyDrawer
+    {
+        public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+        {
+            EditorGUI.BeginProperty(position, label, property);
+
+            var origin = property.FindPropertyRelative("value");
+
+            EditorGUI.BeginChangeCheck();
+            var value = EditorGUI.LongField(position, label, origin.longValue);
+
+            if (EditorGUI.EndChangeCheck())
+            {
+                origin.longValue = value;
+            }
+
+            EditorGUI.EndProperty();
+        }
+    }
+
     [CustomPropertyDrawer(typeof(Xor32))]
     internal class Xor32Drawer : PropertyDrawer
     {
@@ -173,18 +194,19 @@ namespace Astraia
         {
             EditorGUI.BeginProperty(position, label, property);
 
-            var color = GUI.color;
-            GUI.color = Color.green;
-            var content = EditorGUI.PrefixLabel(position, GUIUtility.GetControlID(FocusType.Passive), label);
-            GUI.color = color;
-
             var origin = property.FindPropertyRelative("origin");
+            var buffer = property.FindPropertyRelative("buffer");
             var offset = property.FindPropertyRelative("offset");
-            var source = origin.intValue ^ offset.intValue;
 
-            GUI.enabled = false;
-            EditorGUI.IntField(content, source);
-            GUI.enabled = true;
+            EditorGUI.BeginChangeCheck();
+            var value = EditorGUI.IntField(position, label, origin.intValue ^ offset.intValue);
+
+            if (EditorGUI.EndChangeCheck())
+            {
+                offset.intValue = Seed.Integer();
+                origin.intValue = value ^ offset.intValue;
+                buffer.intValue = (offset.intValue >> 8) ^ value;
+            }
 
             EditorGUI.EndProperty();
         }
@@ -197,18 +219,19 @@ namespace Astraia
         {
             EditorGUI.BeginProperty(position, label, property);
 
-            var color = GUI.color;
-            GUI.color = Color.green;
-            var content = EditorGUI.PrefixLabel(position, GUIUtility.GetControlID(FocusType.Passive), label);
-            GUI.color = color;
-
             var origin = property.FindPropertyRelative("origin");
+            var buffer = property.FindPropertyRelative("buffer");
             var offset = property.FindPropertyRelative("offset");
-            var source = origin.longValue ^ offset.longValue;
 
-            GUI.enabled = false;
-            EditorGUI.LongField(content, source);
-            GUI.enabled = true;
+            EditorGUI.BeginChangeCheck();
+            var value = EditorGUI.LongField(position, label, origin.longValue ^ offset.longValue);
+
+            if (EditorGUI.EndChangeCheck())
+            {
+                offset.longValue = Seed.Integer();
+                origin.longValue = value ^ offset.longValue;
+                buffer.longValue = (offset.longValue << 8) ^ value;
+            }
 
             EditorGUI.EndProperty();
         }

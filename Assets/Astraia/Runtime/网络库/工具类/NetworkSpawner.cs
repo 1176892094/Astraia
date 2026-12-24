@@ -50,7 +50,7 @@ namespace Astraia
                 }
 
                 client.entities.Remove(entity);
-                client.Send(new DespawnMessage(entity.objectId));
+                client.Send(new DespawnMessage(entity.spawnId));
             }
         }
 

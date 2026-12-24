@@ -112,8 +112,8 @@ namespace Astraia.Net
 
         public static NetworkEntity ReadNetworkEntity(this MemoryReader reader)
         {
-            var objectId = reader.ReadUInt32();
-            return objectId != 0 ? (NetworkEntity)objectId : null;
+            var spawnId = reader.ReadUInt32();
+            return spawnId != 0 ? (NetworkEntity)spawnId : null;
         }
 
         public static NetworkModule ReadNetworkModule(this MemoryReader reader)

@@ -464,26 +464,26 @@ namespace Astraia
 
             if (syncVar.FieldType.Is<GameObject>())
             {
-                var objectId = syncVars[syncVar];
+                var spawnId = syncVars[syncVar];
                 worker.Emit(OpCodes.Ldarg_1);
                 worker.Emit(OpCodes.Ldarg_0);
-                worker.Emit(OpCodes.Ldflda, objectId);
+                worker.Emit(OpCodes.Ldflda, spawnId);
                 worker.Emit(OpCodes.Call, module.SyncVarGetterGameObject);
             }
             else if (syncVar.FieldType.Is<NetworkEntity>())
             {
-                var objectId = syncVars[syncVar];
+                var spawnId = syncVars[syncVar];
                 worker.Emit(OpCodes.Ldarg_1);
                 worker.Emit(OpCodes.Ldarg_0);
-                worker.Emit(OpCodes.Ldflda, objectId);
+                worker.Emit(OpCodes.Ldflda, spawnId);
                 worker.Emit(OpCodes.Call, module.SyncVarGetterNetworkEntity);
             }
             else if (syncVar.FieldType.IsSubclassOf<NetworkModule>() || syncVar.FieldType.Is<NetworkModule>())
             {
-                var objectId = syncVars[syncVar];
+                var spawnId = syncVars[syncVar];
                 worker.Emit(OpCodes.Ldarg_1);
                 worker.Emit(OpCodes.Ldarg_0);
-                worker.Emit(OpCodes.Ldflda, objectId);
+                worker.Emit(OpCodes.Ldflda, spawnId);
                 var getFunc = module.SyncVarGetterNetworkModule.MakeGeneric(assembly.MainModule, syncVar.FieldType);
                 worker.Emit(OpCodes.Call, getFunc);
             }

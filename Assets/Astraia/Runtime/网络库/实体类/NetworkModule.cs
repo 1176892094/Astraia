@@ -32,7 +32,7 @@ namespace Astraia.Net
 
         protected ulong syncVarDirty { get; set; }
 
-        public uint objectId => owner.objectId;
+        public uint spawnId => owner.spawnId;
 
         public bool isHost => owner.isHost;
 
@@ -190,7 +190,7 @@ namespace Astraia.Net
                 return;
             }
 
-            var message = new ServerRpcMessage(objectId, moduleId, (ushort)method, writer);
+            var message = new ServerRpcMessage(spawnId, moduleId, (ushort)method, writer);
             NetworkManager.Client.connection.Send(message, (pass & Pass.KCP) != 0 ? Pass.KCP : Pass.UDP);
         }
 
@@ -208,7 +208,7 @@ namespace Astraia.Net
                 return;
             }
 
-            var message = new ClientRpcMessage(objectId, moduleId, (ushort)method, writer);
+            var message = new ClientRpcMessage(spawnId, moduleId, (ushort)method, writer);
             using var current = MemoryWriter.Pop();
             current.Invoke(message);
 
@@ -243,7 +243,7 @@ namespace Astraia.Net
                 return;
             }
 
-            var message = new ClientRpcMessage(objectId, moduleId, (ushort)hash, writer);
+            var message = new ClientRpcMessage(spawnId, moduleId, (ushort)hash, writer);
             client.Send(message, pass);
         }
 
@@ -267,12 +267,12 @@ namespace Astraia.Net
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SyncVarSetterGameObject(GameObject value, ref GameObject field, ulong dirty, Action<GameObject, GameObject> onUpdate, ref uint objectId)
+        public void SyncVarSetterGameObject(GameObject value, ref GameObject field, ulong dirty, Action<GameObject, GameObject> onUpdate, ref uint spawnId)
         {
-            if (!SyncVarEqualGameObject(value, objectId))
+            if (!SyncVarEqualGameObject(value, spawnId))
             {
                 var oldValue = field;
-                SetSyncVarGameObject(value, ref field, dirty, ref objectId);
+                SetSyncVarGameObject(value, ref field, dirty, ref spawnId);
                 if (onUpdate != null)
                 {
                     if (NetworkManager.isHost && !GetSyncVarHook(dirty))
@@ -286,12 +286,12 @@ namespace Astraia.Net
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SyncVarSetterNetworkEntity(NetworkEntity value, ref NetworkEntity field, ulong dirty, Action<NetworkEntity, NetworkEntity> onUpdate, ref uint objectId)
+        public void SyncVarSetterNetworkEntity(NetworkEntity value, ref NetworkEntity field, ulong dirty, Action<NetworkEntity, NetworkEntity> onUpdate, ref uint spawnId)
         {
-            if (!SyncVarEqualNetworkEntity(value, objectId))
+            if (!SyncVarEqualNetworkEntity(value, spawnId))
             {
                 var oldValue = field;
-                SetSyncVarNetworkEntity(value, ref field, dirty, ref objectId);
+                SetSyncVarNetworkEntity(value, ref field, dirty, ref spawnId);
                 if (onUpdate != null)
                 {
                     if (NetworkManager.isHost && !GetSyncVarHook(dirty))
@@ -335,26 +335,26 @@ namespace Astraia.Net
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SyncVarGetterGameObject(ref GameObject field, Action<GameObject, GameObject> onUpdate, MemoryReader reader, ref uint objectId)
+        public void SyncVarGetterGameObject(ref GameObject field, Action<GameObject, GameObject> onUpdate, MemoryReader reader, ref uint spawnId)
         {
-            var oldValue = objectId;
+            var oldValue = spawnId;
             var value = field;
-            objectId = reader.ReadUInt32();
-            field = GetSyncVarGameObject(objectId, ref field);
-            if (onUpdate != null && !SyncVarEqualGeneral(oldValue, ref objectId))
+            spawnId = reader.ReadUInt32();
+            field = GetSyncVarGameObject(spawnId, ref field);
+            if (onUpdate != null && !SyncVarEqualGeneral(oldValue, ref spawnId))
             {
                 onUpdate(value, field);
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public void SyncVarGetterNetworkEntity(ref NetworkEntity field, Action<NetworkEntity, NetworkEntity> onUpdate, MemoryReader reader, ref uint objectId)
+        public void SyncVarGetterNetworkEntity(ref NetworkEntity field, Action<NetworkEntity, NetworkEntity> onUpdate, MemoryReader reader, ref uint spawnId)
         {
-            var oldValue = objectId;
+            var oldValue = spawnId;
             var value = field;
-            objectId = reader.ReadUInt32();
-            field = GetSyncVarNetworkEntity(objectId, ref field);
-            if (onUpdate != null && !SyncVarEqualGeneral(oldValue, ref objectId))
+            spawnId = reader.ReadUInt32();
+            field = GetSyncVarNetworkEntity(spawnId, ref field);
+            if (onUpdate != null && !SyncVarEqualGeneral(oldValue, ref spawnId))
             {
                 onUpdate(value, field);
             }
@@ -378,14 +378,14 @@ namespace Astraia.Net
             return EqualityComparer<T>.Default.Equals(value, field);
         }
 
-        private static bool SyncVarEqualGameObject(GameObject value, uint objectId)
+        private static bool SyncVarEqualGameObject(GameObject value, uint spawnId)
         {
             var newValue = 0U;
             if (value)
             {
                 if (value.TryGetComponent(out NetworkEntity entity))
                 {
-                    newValue = entity.objectId;
+                    newValue = entity.spawnId;
                     if (newValue == 0)
                     {
                         Log.Warn($"设置网络变量的对象未初始化。对象名称: {value.name}");
@@ -393,22 +393,22 @@ namespace Astraia.Net
                 }
             }
 
-            return newValue == objectId;
+            return newValue == spawnId;
         }
 
-        private static bool SyncVarEqualNetworkEntity(NetworkEntity value, uint objectId)
+        private static bool SyncVarEqualNetworkEntity(NetworkEntity value, uint spawnId)
         {
             var newValue = 0U;
             if (value)
             {
-                newValue = value.objectId;
+                newValue = value.spawnId;
                 if (newValue == 0)
                 {
                     Log.Warn($"设置网络变量的对象未初始化。对象名称: {value.gameObject.name}");
                 }
             }
 
-            return newValue == objectId;
+            return newValue == spawnId;
         }
 
         private static bool SyncVarEqualNetworkModule<T>(T entity, NetworkVariable variable) where T : NetworkModule
@@ -417,7 +417,7 @@ namespace Astraia.Net
             byte newIndex = 0;
             if (entity.owner)
             {
-                newValue = entity.objectId;
+                newValue = entity.spawnId;
                 newIndex = entity.moduleId;
                 if (newValue == 0)
                 {
@@ -435,7 +435,7 @@ namespace Astraia.Net
             field = value;
         }
 
-        private void SetSyncVarGameObject(GameObject value, ref GameObject field, ulong dirty, ref uint objectId)
+        private void SetSyncVarGameObject(GameObject value, ref GameObject field, ulong dirty, ref uint spawnId)
         {
             if (GetSyncVarHook(dirty))
             {
@@ -447,7 +447,7 @@ namespace Astraia.Net
             {
                 if (value.TryGetComponent(out NetworkEntity entity))
                 {
-                    newValue = entity.objectId;
+                    newValue = entity.spawnId;
                     if (newValue == 0)
                     {
                         Log.Warn($"设置网络变量的对象未初始化。对象名称: {value.name}");
@@ -456,11 +456,11 @@ namespace Astraia.Net
             }
 
             SetSyncVarDirty(dirty);
-            objectId = newValue;
+            spawnId = newValue;
             field = value;
         }
 
-        private void SetSyncVarNetworkEntity(NetworkEntity value, ref NetworkEntity field, ulong dirty, ref uint objectId)
+        private void SetSyncVarNetworkEntity(NetworkEntity value, ref NetworkEntity field, ulong dirty, ref uint spawnId)
         {
             if (GetSyncVarHook(dirty))
             {
@@ -470,7 +470,7 @@ namespace Astraia.Net
             var newValue = 0U;
             if (value)
             {
-                newValue = value.objectId;
+                newValue = value.spawnId;
                 if (newValue == 0)
                 {
                     Log.Warn($"设置网络变量的对象未初始化。对象名称: {value.gameObject.name}");
@@ -478,7 +478,7 @@ namespace Astraia.Net
             }
 
             SetSyncVarDirty(dirty);
-            objectId = newValue;
+            spawnId = newValue;
             field = value;
         }
 
@@ -493,7 +493,7 @@ namespace Astraia.Net
             byte newIndex = 0;
             if (value.owner)
             {
-                newValue = value.objectId;
+                newValue = value.spawnId;
                 newIndex = value.moduleId;
                 if (newValue == 0)
                 {
@@ -506,14 +506,14 @@ namespace Astraia.Net
             field = value;
         }
 
-        public GameObject GetSyncVarGameObject(uint objectId, ref GameObject field)
+        public GameObject GetSyncVarGameObject(uint spawnId, ref GameObject field)
         {
             if (isServer || !isClient)
             {
                 return field;
             }
 
-            if (NetworkManager.Client.spawns.TryGetValue(objectId, out var entity) && entity)
+            if (NetworkManager.Client.spawns.TryGetValue(spawnId, out var entity) && entity)
             {
                 return field = entity.gameObject;
             }
@@ -521,14 +521,14 @@ namespace Astraia.Net
             return null;
         }
 
-        public NetworkEntity GetSyncVarNetworkEntity(uint objectId, ref NetworkEntity entity)
+        public NetworkEntity GetSyncVarNetworkEntity(uint spawnId, ref NetworkEntity entity)
         {
             if (isServer || !isClient)
             {
                 return entity;
             }
 
-            NetworkManager.Client.spawns.TryGetValue(objectId, out entity);
+            NetworkManager.Client.spawns.TryGetValue(spawnId, out entity);
             return entity;
         }
 
@@ -539,7 +539,7 @@ namespace Astraia.Net
                 return field;
             }
 
-            if (!NetworkManager.Client.spawns.TryGetValue(variable.objectId, out var entity))
+            if (!NetworkManager.Client.spawns.TryGetValue(variable.spawnId, out var entity))
             {
                 return null;
             }

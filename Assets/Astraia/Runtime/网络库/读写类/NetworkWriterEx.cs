@@ -120,14 +120,14 @@ namespace Astraia.Net
                 return;
             }
 
-            if (value.objectId == 0)
+            if (value.spawnId == 0)
             {
                 Log.Warn("网络对象的网络标识无效。");
                 writer.WriteUInt32(0);
                 return;
             }
 
-            writer.WriteUInt32(value.objectId);
+            writer.WriteUInt32(value.spawnId);
         }
 
         public static void WriteNetworkModule(this MemoryWriter writer, NetworkModule value)

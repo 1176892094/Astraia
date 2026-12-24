@@ -68,7 +68,7 @@ namespace Astraia.Net
 
                     foreach (var entity in NetworkManager.Server.spawns.Values)
                     {
-                        if (entity.visible)
+                        if (entity.isVision)
                         {
                             Tick(entity);
                         }

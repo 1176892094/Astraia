@@ -27,7 +27,7 @@ namespace Astraia.Net
             internal static State state = State.Failure;
             internal static bool isLoadScene;
             private static double sendTime;
-            private static uint objectId;
+            private static uint spawnId;
 
             public static bool isReady => connections.All(client => client.isReady);
             public static ICollection<NetworkClient> connections => clients.Values;
@@ -56,7 +56,7 @@ namespace Astraia.Net
                 state = State.Failure;
                 current.StopServer();
                 sendTime = 0;
-                objectId = 0;
+                spawnId = 0;
                 spawns.Clear();
                 clients.Clear();
                 isLoadScene = false;
@@ -103,7 +103,7 @@ namespace Astraia.Net
 #endif
                 foreach (var entity in entities)
                 {
-                    if (entity.sceneId != 0 && entity.objectId == 0)
+                    if (entity.sceneId != 0 && entity.spawnId == 0)
                     {
                         Spawn(entity.gameObject, entity.client);
                     }
@@ -144,7 +144,7 @@ namespace Astraia.Net
 
                 foreach (var entity in spawns.Values)
                 {
-                    if (NetworkObserver.Instance && entity.visible)
+                    if (NetworkObserver.Instance && entity.isVision)
                     {
                         NetworkObserver.Instance.Tick(entity, client);
                     }
@@ -157,28 +157,28 @@ namespace Astraia.Net
 
             private static void EntityMessage(NetworkClient client, EntityMessage message)
             {
-                if (!spawns.TryGetValue(message.objectId, out var entity))
+                if (!spawns.TryGetValue(message.spawnId, out var entity))
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.objectId}");
+                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.spawnId}");
                     return;
                 }
 
                 if (!entity)
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.objectId}");
+                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.spawnId}");
                     return;
                 }
 
                 if (entity.client != client)
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.objectId}");
+                    Log.Warn($"无法为客户端 {client.clientId} 同步网络对象: {message.spawnId}");
                     return;
                 }
 
                 using var reader = MemoryReader.Pop(message.segment);
                 if (!entity.modules.ServerReceive(reader))
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 反序列化网络对象: {message.objectId}");
+                    Log.Warn($"无法为客户端 {client.clientId} 反序列化网络对象: {message.spawnId}");
                     client.Disconnect();
                 }
             }
@@ -192,15 +192,15 @@ namespace Astraia.Net
                     return;
                 }
 
-                if (!spawns.TryGetValue(message.objectId, out var entity))
+                if (!spawns.TryGetValue(message.spawnId, out var entity))
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 进行远程调用，未找到对象 {message.objectId}。");
+                    Log.Warn($"无法为客户端 {client.clientId} 进行远程调用，未找到对象 {message.spawnId}。");
                     return;
                 }
 
                 if (NetworkAttribute.HasHook(message.methodId) && entity.client != client)
                 {
-                    Log.Warn($"无法为客户端 {client.clientId} 进行远程调用，对象无权限 {message.objectId}。");
+                    Log.Warn($"无法为客户端 {client.clientId} 进行远程调用，对象无权限 {message.spawnId}。");
                     return;
                 }
 
@@ -319,7 +319,7 @@ namespace Astraia.Net
                     return;
                 }
 
-                if (spawns.ContainsKey(entity.objectId))
+                if (spawns.ContainsKey(entity.spawnId))
                 {
                     Log.Warn($"网络对象 {entity} 已经生成。");
                     return;
@@ -330,14 +330,14 @@ namespace Astraia.Net
                 entity.state = isHosted ? entity.state | NetworkEntity.State.Owner : entity.state & ~NetworkEntity.State.Owner;
                 entity.state = isServer ? entity.state | NetworkEntity.State.Server : entity.state & ~NetworkEntity.State.Server;
                 entity.state = isClient ? entity.state | NetworkEntity.State.Client : entity.state & ~NetworkEntity.State.Client;
-                if (entity.objectId == 0)
+                if (entity.spawnId == 0)
                 {
-                    entity.objectId = ++objectId;
-                    spawns[entity.objectId] = entity;
+                    entity.spawnId = ++spawnId;
+                    spawns[entity.spawnId] = entity;
                     entity.OnStartServer();
                 }
 
-                if (NetworkObserver.Instance && entity.visible)
+                if (NetworkObserver.Instance && entity.isVision)
                 {
                     NetworkObserver.Instance.Tick(entity);
                 }
@@ -357,10 +357,10 @@ namespace Astraia.Net
             {
                 if (obj.TryGetComponent(out NetworkEntity entity))
                 {
-                    spawns.Remove(entity.objectId);
+                    spawns.Remove(entity.spawnId);
                     foreach (var client in entity.observers)
                     {
-                        client.Send(new DestroyMessage(entity.objectId));
+                        client.Send(new DestroyMessage(entity.spawnId));
                     }
 
                     entity.OnStopServer();
@@ -371,7 +371,7 @@ namespace Astraia.Net
                     }
                     else
                     {
-                        entity.state |= NetworkEntity.State.Remove;
+                        entity.state |= NetworkEntity.State.Destroy;
                         UnityEngine.Object.Destroy(entity.gameObject);
                     }
                 }
@@ -409,14 +409,14 @@ namespace Astraia.Net
                                     {
                                         if (entity.owner.position > 0)
                                         {
-                                            client.Send(new EntityMessage(entity.objectId, entity.owner));
+                                            client.Send(new EntityMessage(entity.spawnId, entity.owner));
                                         }
                                     }
                                     else
                                     {
                                         if (entity.other.position > 0)
                                         {
-                                            client.Send(new EntityMessage(entity.objectId, entity.other));
+                                            client.Send(new EntityMessage(entity.spawnId, entity.other));
                                         }
                                     }
                                 }

@@ -37,14 +37,14 @@ namespace Astraia
 
     internal readonly struct ServerRpcMessage : IMessage
     {
-        public readonly uint objectId;
+        public readonly uint spawnId;
         public readonly byte moduleId;
         public readonly ushort methodId;
         public readonly ArraySegment<byte> segment;
 
-        public ServerRpcMessage(uint objectId, byte moduleId, ushort methodId, ArraySegment<byte> segment)
+        public ServerRpcMessage(uint spawnId, byte moduleId, ushort methodId, ArraySegment<byte> segment)
         {
-            this.objectId = objectId;
+            this.spawnId = spawnId;
             this.moduleId = moduleId;
             this.methodId = methodId;
             this.segment = segment;
@@ -53,14 +53,14 @@ namespace Astraia
 
     internal readonly struct ClientRpcMessage : IMessage
     {
-        public readonly uint objectId;
+        public readonly uint spawnId;
         public readonly byte moduleId;
         public readonly ushort methodId;
         public readonly ArraySegment<byte> segment;
 
-        public ClientRpcMessage(uint objectId, byte moduleId, ushort methodId, ArraySegment<byte> segment)
+        public ClientRpcMessage(uint spawnId, byte moduleId, ushort methodId, ArraySegment<byte> segment)
         {
-            this.objectId = objectId;
+            this.spawnId = spawnId;
             this.moduleId = moduleId;
             this.methodId = methodId;
             this.segment = segment;
@@ -72,7 +72,7 @@ namespace Astraia
         public readonly bool isOwner;
         public readonly uint assetId;
         public readonly uint sceneId;
-        public readonly uint objectId;
+        public readonly uint spawnId;
         public readonly Vector3 mutation;
         public readonly Vector3 position;
         public readonly Vector3 rotation;
@@ -83,7 +83,7 @@ namespace Astraia
             isOwner = entity.client == client;
             assetId = entity.assetId;
             sceneId = entity.sceneId;
-            objectId = entity.objectId;
+            spawnId = entity.spawnId;
             mutation = entity.transform.localScale;
             position = entity.transform.localPosition;
             rotation = entity.transform.localRotation.eulerAngles;
@@ -94,24 +94,24 @@ namespace Astraia
 
     internal readonly struct DespawnMessage : IMessage
     {
-        public readonly uint objectId;
-        public DespawnMessage(uint objectId) => this.objectId = objectId;
+        public readonly uint spawnId;
+        public DespawnMessage(uint spawnId) => this.spawnId = spawnId;
     }
 
     internal readonly struct DestroyMessage : IMessage
     {
-        public readonly uint objectId;
-        public DestroyMessage(uint objectId) => this.objectId = objectId;
+        public readonly uint spawnId;
+        public DestroyMessage(uint spawnId) => this.spawnId = spawnId;
     }
 
     internal readonly struct EntityMessage : IMessage
     {
-        public readonly uint objectId;
+        public readonly uint spawnId;
         public readonly ArraySegment<byte> segment;
 
-        public EntityMessage(uint objectId, ArraySegment<byte> segment)
+        public EntityMessage(uint spawnId, ArraySegment<byte> segment)
         {
-            this.objectId = objectId;
+            this.spawnId = spawnId;
             this.segment = segment;
         }
     }

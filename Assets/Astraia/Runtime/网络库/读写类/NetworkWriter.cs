@@ -213,7 +213,7 @@ namespace Astraia.Net
 
         public static void WriterNetworkVariable(this MemoryWriter writer, NetworkVariable value)
         {
-            writer.WriteUInt32(value.objectId);
+            writer.WriteUInt32(value.spawnId);
             writer.WriteByte(value.moduleId);
         }
 

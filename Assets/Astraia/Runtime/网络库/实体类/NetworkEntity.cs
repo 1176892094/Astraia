@@ -22,15 +22,13 @@ namespace Astraia.Net
     [Serializable]
     public sealed class NetworkEntity : Entity
     {
-        [SerializeField] internal bool visible;
+        [SerializeField] internal State state;
 
         [SerializeField] internal uint assetId;
 
         [SerializeField] internal uint sceneId;
 
-        [SerializeField] internal uint objectId;
-
-        [SerializeField] internal State state;
+        [SerializeField] internal uint spawnId;
 
         [SerializeField] internal List<NetworkClient> observers = new List<NetworkClient>();
 
@@ -49,6 +47,8 @@ namespace Astraia.Net
         public bool isReady => NetworkManager.Client.isReady;
 
         public bool isOwner => (state & State.Owner) != 0;
+
+        public bool isVision => (state & State.Vision) != 0;
 
         public bool isServer => (state & State.Server) != 0 && NetworkManager.isServer;
 
@@ -72,10 +72,10 @@ namespace Astraia.Net
         {
             if (isClient)
             {
-                NetworkManager.Client.spawns.Remove(objectId);
+                NetworkManager.Client.spawns.Remove(spawnId);
             }
 
-            if (isServer && (state & State.Remove) == 0)
+            if (isServer && (state & State.Destroy) == 0)
             {
                 NetworkManager.Server.Destroy(gameObject);
             }
@@ -90,8 +90,8 @@ namespace Astraia.Net
 
         public void Reset()
         {
-            state = 0;
-            objectId = 0;
+            state &= ~State.Opcode;
+            spawnId = 0;
             client = null;
             owner.position = 0;
             other.position = 0;
@@ -156,13 +156,13 @@ namespace Astraia.Net
         {
             if (moduleId >= modules.Length)
             {
-                Log.Warn($"网络对象 {objectId} 没有找到网络行为组件 {moduleId}");
+                Log.Warn($"网络对象 {spawnId} 没有找到网络行为组件 {moduleId}");
                 return;
             }
 
             if (!NetworkAttribute.Invoke(function, mode, client, reader, modules[moduleId]))
             {
-                Log.Warn($"无法调用{mode} [{function}] 网络对象: {gameObject.name} 网络标识: {objectId}");
+                Log.Warn($"无法调用{mode} [{function}] 网络对象: {gameObject.name} 网络标识: {spawnId}");
             }
         }
 
@@ -179,7 +179,7 @@ namespace Astraia.Net
 
         internal void OnStartClient()
         {
-            if ((state & State.Create) == 0)
+            if ((state & State.Enable) == 0)
             {
                 foreach (var module in modules)
                 {
@@ -189,13 +189,13 @@ namespace Astraia.Net
                     }
                 }
 
-                state |= State.Create;
+                state |= State.Enable;
             }
         }
 
         internal void OnStopClient()
         {
-            if ((state & State.Create) != 0)
+            if ((state & State.Enable) != 0)
             {
                 foreach (var module in modules)
                 {
@@ -205,7 +205,7 @@ namespace Astraia.Net
                     }
                 }
 
-                state &= ~State.Create;
+                state &= ~State.Enable;
             }
         }
 
@@ -259,28 +259,31 @@ namespace Astraia.Net
 
         public static implicit operator uint(NetworkEntity entity)
         {
-            return entity.objectId;
+            return entity.spawnId;
         }
 
-        public static explicit operator NetworkEntity(uint objectId)
+        public static explicit operator NetworkEntity(uint spawnId)
         {
             if (NetworkManager.isServer)
             {
-                return NetworkManager.Server.spawns.GetValueOrDefault(objectId);
+                return NetworkManager.Server.spawns.GetValueOrDefault(spawnId);
             }
 
-            return NetworkManager.Client.spawns.GetValueOrDefault(objectId);
+            return NetworkManager.Client.spawns.GetValueOrDefault(spawnId);
         }
 
         [Flags]
         internal enum State
         {
-            Create = 1 << 0,
-            Server = 1 << 1,
-            Client = 1 << 2,
-            Owner = 1 << 3,
-            Notify = 1 << 4,
-            Remove = 1 << 5,
+            Vision = 1 << 0,
+            Owner = 1 << 1,
+            Enable = 1 << 2,
+            Server = 1 << 3,
+            Client = 1 << 4,
+            Notify = 1 << 5,
+            Destroy = 1 << 6,
+
+            Opcode = Enable | Server | Client | Owner | Notify | Destroy,
         }
     }
 }

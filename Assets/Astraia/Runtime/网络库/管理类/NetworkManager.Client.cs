@@ -132,15 +132,15 @@ namespace Astraia.Net
                     return;
                 }
 
-                if (!spawns.TryGetValue(message.objectId, out var entity))
+                if (!spawns.TryGetValue(message.spawnId, out var entity))
                 {
-                    Log.Warn($"无法同步网络对象: {message.objectId}");
+                    Log.Warn($"无法同步网络对象: {message.spawnId}");
                     return;
                 }
 
                 if (!entity)
                 {
-                    Log.Warn($"无法同步网络对象: {message.objectId}");
+                    Log.Warn($"无法同步网络对象: {message.spawnId}");
                     return;
                 }
 
@@ -150,9 +150,9 @@ namespace Astraia.Net
 
             private static void ClientRpcMessage(ClientRpcMessage message)
             {
-                if (!spawns.TryGetValue(message.objectId, out var entity))
+                if (!spawns.TryGetValue(message.spawnId, out var entity))
                 {
-                    Log.Warn($"无法进行远程调用，未找到对象 {message.objectId}。");
+                    Log.Warn($"无法进行远程调用，未找到对象 {message.spawnId}。");
                     return;
                 }
 
@@ -178,7 +178,7 @@ namespace Astraia.Net
                 var entities = spawns.Values.Where(entity => entity).ToList();
                 foreach (var entity in entities)
                 {
-                    DestroyMessage(new DestroyMessage(entity.objectId));
+                    DestroyMessage(new DestroyMessage(entity.spawnId));
                 }
 
                 state = State.Failure;
@@ -253,7 +253,7 @@ namespace Astraia.Net
 #endif
                 foreach (var entity in entities)
                 {
-                    if (entity.sceneId != 0 && entity.objectId == 0)
+                    if (entity.sceneId != 0 && entity.spawnId == 0)
                     {
                         scenes[entity.sceneId] = entity;
                     }
@@ -262,18 +262,18 @@ namespace Astraia.Net
 
             private static void SpawnMessage(SpawnMessage message)
             {
-                if (isServer && Server.spawns.TryGetValue(message.objectId, out var entity))
+                if (isServer && Server.spawns.TryGetValue(message.spawnId, out var entity))
                 {
-                    spawns[message.objectId] = entity;
+                    spawns[message.spawnId] = entity;
                     entity.gameObject.SetActive(true);
                     entity.OnStartClient();
                     entity.OnNotifyAuthority();
                     return;
                 }
 
-                if (copies.Remove(message.objectId, out entity) || SpawnObject(message, out entity))
+                if (copies.Remove(message.spawnId, out entity) || SpawnObject(message, out entity))
                 {
-                    entity.objectId = message.objectId;
+                    entity.spawnId = message.spawnId;
                     entity.transform.localPosition = message.position;
                     entity.transform.localRotation = Quaternion.Euler(message.rotation);
                     entity.transform.localScale = message.mutation;
@@ -286,7 +286,7 @@ namespace Astraia.Net
                         entity.modules.ClientReceive(reader, true);
                     }
 
-                    spawns[message.objectId] = entity;
+                    spawns[message.spawnId] = entity;
                     entity.gameObject.SetActive(true);
                     entity.OnStartClient();
                     entity.OnNotifyAuthority();
@@ -295,7 +295,7 @@ namespace Astraia.Net
 
             private static bool SpawnObject(SpawnMessage message, out NetworkEntity entity)
             {
-                if (spawns.TryGetValue(message.objectId, out entity))
+                if (spawns.TryGetValue(message.spawnId, out entity))
                 {
                     return true;
                 }
@@ -329,7 +329,7 @@ namespace Astraia.Net
 
             private static void DespawnMessage(DespawnMessage message)
             {
-                if (spawns.TryGetValue(message.objectId, out var entity))
+                if (spawns.TryGetValue(message.spawnId, out var entity))
                 {
                     entity.OnStopClient();
                     entity.state &= ~NetworkEntity.State.Owner;
@@ -337,16 +337,16 @@ namespace Astraia.Net
                     entity.gameObject.SetActive(false);
                     if (!isServer)
                     {
-                        copies[message.objectId] = entity;
+                        copies[message.spawnId] = entity;
                     }
 
-                    spawns.Remove(message.objectId);
+                    spawns.Remove(message.spawnId);
                 }
             }
 
             private static void DestroyMessage(DestroyMessage message)
             {
-                if (spawns.TryGetValue(message.objectId, out var entity))
+                if (spawns.TryGetValue(message.spawnId, out var entity))
                 {
                     entity.OnStopClient();
                     entity.state &= ~NetworkEntity.State.Owner;
@@ -360,12 +360,12 @@ namespace Astraia.Net
                         }
                         else
                         {
-                            entity.state |= NetworkEntity.State.Remove;
+                            entity.state |= NetworkEntity.State.Destroy;
                             Destroy(entity.gameObject);
                         }
                     }
 
-                    spawns.Remove(message.objectId);
+                    spawns.Remove(message.spawnId);
                 }
             }
 
@@ -386,7 +386,7 @@ namespace Astraia.Net
                             entity.modules.ClientSend(writer, entity.isOwner);
                             if (writer.position > 0)
                             {
-                                connection.Send(new EntityMessage(entity.objectId, writer));
+                                connection.Send(new EntityMessage(entity.spawnId, writer));
                                 entity.ClearDirty(false);
                             }
                         }
