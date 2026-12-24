@@ -46,13 +46,13 @@ namespace Astraia.Net
 
         public bool isReady => NetworkManager.Client.isReady;
 
-        public bool isOwner => (state & State.Owner) != 0;
+        public bool isOwner => (state & State.权限) != 0;
 
-        public bool isVision => (state & State.Vision) != 0;
+        public bool isVision => (state & State.观测者) != 0;
 
-        public bool isServer => (state & State.Server) != 0 && NetworkManager.isServer;
+        public bool isServer => (state & State.服务器) != 0 && NetworkManager.isServer;
 
-        public bool isClient => (state & State.Client) != 0 && NetworkManager.isClient;
+        public bool isClient => (state & State.客户端) != 0 && NetworkManager.isClient;
 
         public NetworkServer connection => NetworkManager.Client.connection;
 
@@ -75,7 +75,7 @@ namespace Astraia.Net
                 NetworkManager.Client.spawns.Remove(spawnId);
             }
 
-            if (isServer && (state & State.Destroy) == 0)
+            if (isServer && (state & State.销毁) == 0)
             {
                 NetworkManager.Server.Destroy(gameObject);
             }
@@ -90,7 +90,7 @@ namespace Astraia.Net
 
         public void Reset()
         {
-            state &= ~State.Opcode;
+            state &= ~State.重置;
             spawnId = 0;
             client = null;
             owner.position = 0;
@@ -179,7 +179,7 @@ namespace Astraia.Net
 
         internal void OnStartClient()
         {
-            if ((state & State.Enable) == 0)
+            if ((state & State.活跃) == 0)
             {
                 foreach (var module in modules)
                 {
@@ -189,13 +189,13 @@ namespace Astraia.Net
                     }
                 }
 
-                state |= State.Enable;
+                state |= State.活跃;
             }
         }
 
         internal void OnStopClient()
         {
-            if ((state & State.Enable) != 0)
+            if ((state & State.活跃) != 0)
             {
                 foreach (var module in modules)
                 {
@@ -205,7 +205,7 @@ namespace Astraia.Net
                     }
                 }
 
-                state &= ~State.Enable;
+                state &= ~State.活跃;
             }
         }
 
@@ -233,7 +233,7 @@ namespace Astraia.Net
 
         internal void OnNotifyAuthority()
         {
-            if ((state & State.Notify) == 0 && isOwner)
+            if ((state & State.注册) == 0 && isOwner)
             {
                 foreach (var module in modules)
                 {
@@ -243,7 +243,7 @@ namespace Astraia.Net
                     }
                 }
             }
-            else if ((state & State.Notify) != 0 && !isOwner)
+            else if ((state & State.注册) != 0 && !isOwner)
             {
                 foreach (var module in modules)
                 {
@@ -254,7 +254,7 @@ namespace Astraia.Net
                 }
             }
 
-            state = isOwner ? state | State.Notify : state & ~State.Notify;
+            state = isOwner ? state | State.注册 : state & ~State.注册;
         }
 
         public static implicit operator uint(NetworkEntity entity)
@@ -275,15 +275,14 @@ namespace Astraia.Net
         [Flags]
         internal enum State
         {
-            Vision = 1 << 0,
-            Owner = 1 << 1,
-            Enable = 1 << 2,
-            Server = 1 << 3,
-            Client = 1 << 4,
-            Notify = 1 << 5,
-            Destroy = 1 << 6,
-
-            Opcode = Enable | Server | Client | Owner | Notify | Destroy,
+            观测者 = 1 << 0,
+            服务器 = 1 << 1,
+            客户端 = 1 << 2,
+            权限 = 1 << 3,
+            活跃 = 1 << 4,
+            注册 = 1 << 5,
+            销毁 = 1 << 6,
+            重置 = 活跃 | 服务器 | 客户端 | 权限 | 注册 | 销毁
         }
     }
 }

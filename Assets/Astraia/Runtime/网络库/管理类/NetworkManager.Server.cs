@@ -327,9 +327,9 @@ namespace Astraia.Net
 
                 var isHosted = client != null && client.clientId == 0;
                 entity.client = client;
-                entity.state = isHosted ? entity.state | NetworkEntity.State.Owner : entity.state & ~NetworkEntity.State.Owner;
-                entity.state = isServer ? entity.state | NetworkEntity.State.Server : entity.state & ~NetworkEntity.State.Server;
-                entity.state = isClient ? entity.state | NetworkEntity.State.Client : entity.state & ~NetworkEntity.State.Client;
+                entity.state = isHosted ? entity.state | NetworkEntity.State.权限 : entity.state & ~NetworkEntity.State.权限;
+                entity.state = isServer ? entity.state | NetworkEntity.State.服务器 : entity.state & ~NetworkEntity.State.服务器;
+                entity.state = isClient ? entity.state | NetworkEntity.State.客户端 : entity.state & ~NetworkEntity.State.客户端;
                 if (entity.spawnId == 0)
                 {
                     entity.spawnId = ++spawnId;
@@ -371,7 +371,7 @@ namespace Astraia.Net
                     }
                     else
                     {
-                        entity.state |= NetworkEntity.State.Destroy;
+                        entity.state |= NetworkEntity.State.销毁;
                         UnityEngine.Object.Destroy(entity.gameObject);
                     }
                 }
