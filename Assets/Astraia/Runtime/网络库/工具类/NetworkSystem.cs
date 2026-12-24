@@ -19,7 +19,7 @@ namespace Astraia.Net
 {
     public static class NetworkSystem
     {
-        internal static double syncStep = 1 / 30F;
+        internal static double stepTime = 1 / 30F;
         internal static double syncTime => Time.unscaledTimeAsDouble;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -77,9 +77,9 @@ namespace Astraia.Net
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Tick(ref double sendTime)
         {
-            if (sendTime < syncTime - syncStep)
+            if (sendTime < syncTime - stepTime)
             {
-                sendTime = (long)(syncTime / syncStep) * syncStep;
+                sendTime = (long)(syncTime / stepTime) * stepTime;
                 return true;
             }
 

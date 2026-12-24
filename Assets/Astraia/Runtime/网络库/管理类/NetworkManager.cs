@@ -9,7 +9,6 @@
 // # Description: This is an automatically generated comment.
 // *********************************************************************************
 
-using System.Collections.Generic;
 using UnityEngine;
 using State = Astraia.Async.State;
 
@@ -24,38 +23,36 @@ namespace Astraia.Net
         public string roomName;
         public KcpRoom.Room roomMode;
 
-        [SerializeReference] private NetworkTransport connection = new NetworkTransport();
-        [SerializeReference] private NetworkAuthority management = new NetworkAuthority();
-        [SerializeReference] private NetworkTransport collection = new NetworkTransport();
-        
-        [SerializeField] private Dictionary<uint, NetworkEntity> clientSpawns;
-        [SerializeField] private Dictionary<uint, NetworkEntity> clientScenes;
-        [SerializeField] private Dictionary<uint, NetworkEntity> serverSpawns;
-        [SerializeField] private Dictionary<int, NetworkClient> serverClients;
+        [SerializeReference] private Transport[] transports =
+        {
+            new NetworkTransport(),
+            new NetworkTransport(),
+            new NetworkAuthority(),
+        };
 
+        private NetworkTransport transport => (NetworkTransport)transports[0];
+        private NetworkTransport connected => (NetworkTransport)transports[1];
+        private NetworkAuthority authority => (NetworkAuthority)transports[2];
+        private Transport selection => authority.isRemote ? authority : transport;
         public static bool isHost => isServer && isClient;
-        public static bool isRunner => isServer || isClient;
+        public static bool isLife => isServer || isClient;
         public static bool isServer => Server.state != State.Failure;
         public static bool isClient => Client.state != State.Failure;
         public static bool isLoadScene => Server.isLoadScene || Client.isLoadScene;
-        private static bool isSaloon => saloon != null && saloon.isSaloon;
-        private static bool isRemote => saloon != null && saloon.isRemote;
-        internal static Transport current => isRemote ? Instance?.management : Instance?.connection;
-        private static NetworkAuthority saloon => Instance ? Instance.management : null;
+        private static bool isSaloon => Instance.authority.isSaloon;
+        private static bool isRemote => Instance.authority.isRemote;
+        private static NetworkAuthority saloon => Instance?.authority;
+        internal static Transport current => Instance?.selection;
 
         protected override void Awake()
         {
             base.Awake();
             Application.runInBackground = true;
-            NetworkSystem.syncStep = 1.0 / sendRate;
-            NetworkAuthority.Instance = collection;
+            NetworkSystem.stepTime = 1.0 / sendRate;
+            NetworkAuthority.Instance = connected;
 
-            clientSpawns = Client.spawns;
-            clientScenes = Client.scenes;
-            serverSpawns = Server.spawns;
-            serverClients = Server.clients;
-            connection.Start(false);
-            collection.Start(false);
+            transport.Start(false);
+            connected.Start(false);
         }
 
         private void OnApplicationQuit()
@@ -160,7 +157,7 @@ namespace Astraia.Net
 
         public static void StartHost(bool isHost = true)
         {
-            if (isRunner)
+            if (isLife)
             {
                 Log.Warn("客户端或服务器已经连接!");
                 return;
@@ -227,7 +224,7 @@ namespace Astraia.Net
                 return;
             }
 
-            if (isRunner && !saloon.isRunner)
+            if (isLife && !saloon.isRunner)
             {
                 Log.Warn("您必须连接到大厅以更新房间信息!");
                 return;
@@ -244,7 +241,7 @@ namespace Astraia.Net
                 Log.Warn("没有连接到大厅!");
             }
 
-            if (isRunner || saloon.isRunner)
+            if (isLife || saloon.isRunner)
             {
                 Log.Warn("客户端或服务器已经连接!");
                 return;
@@ -262,13 +259,13 @@ namespace Astraia.Net
                 Log.Warn("没有连接到大厅!");
             }
 
-            if (isRunner || saloon.isRunner)
+            if (isLife || saloon.isRunner)
             {
                 Log.Warn("客户端或服务器已经连接!");
                 return;
             }
 
-            Instance.collection.address = address;
+            Instance.connected.address = address;
             Client.Start(false);
         }
 

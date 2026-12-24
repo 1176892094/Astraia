@@ -104,14 +104,12 @@ namespace Astraia.Net
         {
             if (PrefabUtility.IsPartOfPrefabAsset(gameObject))
             {
-                sceneId = 0;
                 AssignAssetId(AssetDatabase.GetAssetPath(gameObject));
             }
             else if (PrefabStageUtility.GetCurrentPrefabStage())
             {
                 if (PrefabStageUtility.GetPrefabStage(gameObject))
                 {
-                    sceneId = 0;
                     AssignAssetId(PrefabStageUtility.GetPrefabStage(gameObject).assetPath);
                 }
             }
@@ -124,18 +122,17 @@ namespace Astraia.Net
                     return;
                 }
 
-                assetId = 0;
                 AssignSceneId();
             }
             else
             {
-                assetId = 0;
                 AssignSceneId();
             }
         }
 
         private void AssignAssetId(string assetPath)
         {
+            sceneId = 0;
             if (assetId == 0 || !string.IsNullOrWhiteSpace(assetPath))
             {
                 Undo.RecordObject(this, "Assign AssetId");
@@ -145,6 +142,7 @@ namespace Astraia.Net
 
         private void AssignSceneId()
         {
+            assetId = 0;
             if (sceneId == 0 || sceneAssets.TryGetValue(sceneId, out var result) && result && result != gameObject)
             {
                 Undo.RecordObject(this, "Assign SceneId");

@@ -12,7 +12,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Astraia
@@ -301,22 +300,22 @@ namespace Astraia
             grids.Remove(i);
         }
 
-        public void Move(int index, MoveDirection move)
+        public void Move(int index, int move)
         {
             var content = owner.content;
             var pos = content.anchoredPosition;
             switch (move)
             {
-                case MoveDirection.Left when !rotation && index / rowUse == minIndex / rowUse + 1:
+                case 0 when !rotation && index / rowUse == minIndex / rowUse + 1:
                     pos.x += width;
                     break;
-                case MoveDirection.Up when rotation && index / colUse == minIndex / colUse + 1:
+                case 1 when rotation && index / colUse == minIndex / colUse + 1:
                     pos.y -= height;
                     break;
-                case MoveDirection.Right when !rotation && index / rowUse == maxIndex / rowUse - 1:
+                case 2 when !rotation && index / rowUse == maxIndex / rowUse - 1:
                     pos.x -= width;
                     break;
-                case MoveDirection.Down when rotation && index / colUse == maxIndex / colUse - 1:
+                case 3 when rotation && index / colUse == maxIndex / colUse - 1:
                     pos.y += height;
                     break;
             }
@@ -331,7 +330,7 @@ namespace Astraia
 
     public interface IMove
     {
-        void Move(int index, MoveDirection move);
+        void Move(int index, int move);
     }
 
     public interface IGrid
