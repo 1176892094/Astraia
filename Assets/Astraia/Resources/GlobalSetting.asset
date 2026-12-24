@@ -45,9 +45,9 @@ MonoBehaviour:
   m_Name: GlobalSetting
   m_EditorClassIdentifier: Astraia.Run::Astraia.GlobalSetting
   AssetPlatform: 9
+  AssetSetting: 0
   AssetVersion: 100
   AssetService: http://192.168.0.4:8000/Documents/GitHub/Astraia-Game/AssetBundles
-  AssetSetting: 0
   TextAssets:
   - {fileID: 8449695024802945918}
   - {fileID: -2960232863454612889}
@@ -57,7 +57,7 @@ MonoBehaviour:
   - {fileID: 8449695024802945919}
   AssetOptions: 256
   IgnoreAssets:
-  - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
+  - {fileID: 0}
   SceneAssets:
   - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
   - {fileID: 102900000, guid: 72f972b45ddfd40368d91c06eddeedc2, type: 3}

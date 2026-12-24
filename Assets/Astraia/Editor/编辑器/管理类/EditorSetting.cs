@@ -15,19 +15,20 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 #if ODIN_INSPECTOR
-using Sirenix.OdinInspector.Editor;
-using Sirenix.Utilities;
 using Sirenix.Utilities.Editor;
+using Sirenix.OdinInspector.Editor;
 #endif
 
 namespace Astraia
 {
-    internal class EditorSetting
+    internal class EditorSetting :
 #if ODIN_INSPECTOR
-        : OdinMenuEditorWindow
+        OdinMenuEditorWindow
+#else
+        EditorWindow
 #endif
     {
-        internal static readonly Dictionary<Type, object> windows = new Dictionary<Type, object>();
+        internal static readonly Dictionary<Type, object> windows = new();
 
         private static bool AssetLoadKey
         {
@@ -93,11 +94,16 @@ namespace Astraia
         [MenuItem("Tools/Astraia/框架配置窗口 _F1", priority = 2)]
         public static void ShowWindow()
         {
-#if ODIN_INSPECTOR
             var window = GetWindow<EditorSetting>();
-            window.position = GUIHelper.GetEditorWindowRect().AlignCenter(1000, 600);
+            window.position = GetEditorWindow(1000, 600);
+            window.minSize = new Vector2(600, 400);
             window.Show();
-#endif
+        }
+
+        private static Rect GetEditorWindow(float width, float height)
+        {
+            var screen = EditorGUIUtility.GetMainWindowPosition();
+            return new Rect(screen.x + (screen.width - width) / 2, screen.y + (screen.height - height) / 2, width, height);
         }
 #if ODIN_INSPECTOR
         protected override OdinMenuTree BuildMenuTree()
@@ -123,20 +129,20 @@ namespace Astraia
 
                 EditorGUILayout.LabelField(label, GUILayout.Width(EditorGUIUtility.labelWidth));
 
-                var color = GUI.backgroundColor;
-                GUI.backgroundColor = value ? Color.green : color * 0.8f;
+                var color = GUI.color;
+                GUI.color = value ? Color.green : color * 0.8f;
                 if (GUILayout.Button("Yes", SirenixGUIStyles.ButtonLeft))
                 {
                     ValueEntry.SmartValue = true;
                 }
 
-                GUI.backgroundColor = !value ? Color.yellow : color * 0.8f;
+                GUI.color = value ? color * 0.8f : Color.yellow;
                 if (GUILayout.Button("No", SirenixGUIStyles.ButtonRight))
                 {
                     ValueEntry.SmartValue = false;
                 }
 
-                GUI.backgroundColor = color;
+                GUI.color = color;
                 GUILayout.EndHorizontal();
             }
         }
@@ -164,6 +170,36 @@ namespace Astraia
                 GUILayout.EndHorizontal();
             }
         }
+#else
+        private Editor editor;
+
+        private void OnEnable()
+        {
+            var setting = GlobalSetting.Instance;
+            if (setting != null)
+            {
+                editor = Editor.CreateEditor(setting);
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (editor != null)
+            {
+                editor.OnInspectorGUI();
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (editor != null)
+            {
+                DestroyImmediate(editor);
+            }
+
+            editor = null;
+        }
+
 #endif
     }
 }

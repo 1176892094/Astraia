@@ -30,11 +30,17 @@ namespace Astraia
         public const string DEFINE = "HotUpdate.Data";
         public const string VERIFY = "AssetBundle.json";
         public const string BUNDLE = "Assets/AssetBundles";
-
+#if ODIN_INSPECTOR
+        [Sirenix.OdinInspector.EnumToggleButtons]
+#endif
         public AssetPlatform AssetPlatform = AssetPlatform.StandaloneWindows;
+#if ODIN_INSPECTOR
+        [Sirenix.OdinInspector.EnumToggleButtons]
+#endif
+        public AssetSetting AssetSetting = AssetSetting.None;
+
         public int AssetVersion;
         public string AssetService = "https://cdn.jsdelivr.net/gh/1176892094/AssetBundles@main";
-        public AssetSetting AssetSetting = AssetSetting.None;
         [HideInInspector] public TextAsset[] TextAssets;
 
         public static string TargetPlatform => Instance.AssetPlatform.ToString();
@@ -52,8 +58,8 @@ namespace Astraia
         public const string PATH_B = "Assets/Scripts/程序集B/结构体/{0}.cs";
         public const string PATH_C = "Assets/Scripts/程序集B/数据表/{0}DataTable.cs";
 
-        [PropertyOrder] public UnityEditor.BuildAssetBundleOptions AssetOptions = UnityEditor.BuildAssetBundleOptions.ChunkBasedCompression;
-        [PropertyOrder] public List<Object> IgnoreAssets = new List<Object>();
+        [PropertiesOrder] public UnityEditor.BuildAssetBundleOptions AssetOptions = UnityEditor.BuildAssetBundleOptions.ChunkBasedCompression;
+        [PropertiesOrder] public List<Object> IgnoreAssets = new List<Object>();
         [HideInInspector] public Object[] SceneAssets = new Object[5];
 
         [ShowInInspector] private static string FolderData => Path.Combine(Environment.CurrentDirectory, "AssetBundles");
@@ -98,9 +104,9 @@ namespace Astraia
     public class ShowInInspectorAttribute : Sirenix.OdinInspector.ShowInInspectorAttribute { }
 
     [AttributeUsage(AttributeTargets.All)]
-    public class PropertyOrderAttribute : Sirenix.OdinInspector.PropertyOrderAttribute
+    public class PropertiesOrderAttribute : Sirenix.OdinInspector.PropertyOrderAttribute
     {
-        public PropertyOrderAttribute() : base(1) { }
+        public PropertiesOrderAttribute() : base(1) { }
     }
 #else
     [AttributeUsage(AttributeTargets.All)]
@@ -110,6 +116,6 @@ namespace Astraia
     public class ShowInInspectorAttribute : Attribute { }
 
     [AttributeUsage(AttributeTargets.All)]
-    public class PropertyOrderAttribute : Attribute { }
+    public class PropertiesOrderAttribute : Attribute { }
 #endif
 }

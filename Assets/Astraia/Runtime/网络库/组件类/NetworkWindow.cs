@@ -94,8 +94,16 @@ namespace Astraia.Net
             public void Execute(bool modified)
             {
                 ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
-                var poolData = PoolManager.Instance.GetValue<Dictionary<string, IPool>>("poolData");
-                Repaint(poolData.Values, "未激活\t激活中\t出队次数\t入队次数");
+                if (PoolManager.Instance)
+                {
+                    var poolData = PoolManager.Instance.GetValue<Dictionary<string, IPool>>("poolData");
+                    Repaint(poolData.Values, "未激活\t激活中\t出队次数\t入队次数");
+                }
+                else
+                {
+                    Repaint(Array.Empty<IPool>(), "未激活\t激活中\t出队次数\t入队次数");
+                }
+               
                 GUILayout.EndScrollView();
             }
         }
