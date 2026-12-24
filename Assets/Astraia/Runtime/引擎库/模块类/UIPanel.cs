@@ -12,7 +12,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Astraia
 {
@@ -39,7 +38,7 @@ namespace Astraia
         protected Dictionary<int, TGrid> grids = new Dictionary<int, TGrid>();
         protected float width;
         protected float height;
-        protected ScrollRect owner;
+        protected RectTransform content;
 
         private IList<T> items;
         private int row;
@@ -58,7 +57,7 @@ namespace Astraia
 
         protected override void Awake()
         {
-            owner = ExportManager.Export<ScrollRect>(this, "ScrollRect");
+            content = ExportManager.Export<RectTransform>(this, "Content");
 
             if (GetType().GetAttribute(out UIRectAttribute rect))
             {
@@ -70,23 +69,17 @@ namespace Astraia
                 selected = (rect.opcode & SELECTED) != 0;
                 reversed = (rect.opcode & REVERSED) != 0;
 
-                if (owner.viewport)
+                if (content.parent is RectTransform parent)
                 {
-                    owner.viewport.anchorMin = Vector2.zero;
-                    owner.viewport.anchorMax = Vector2.one;
-                    owner.viewport.offsetMin = new Vector2(rect.offset, rect.offset);
-                    owner.viewport.offsetMax = -new Vector2(rect.offset, rect.offset);
+                    parent.anchorMin = Vector2.zero;
+                    parent.anchorMax = Vector2.one;
+                    parent.offsetMin = new Vector2(rect.offset, rect.offset);
+                    parent.offsetMax = -new Vector2(rect.offset, rect.offset);
                 }
 
-                if (owner.content)
-                {
-                    owner.content.pivot = Vector2.up;
-                    owner.content.anchorMin = Vector2.up;
-                    owner.content.anchorMax = Vector2.up;
-                }
-
-                owner.vertical = rotation;
-                owner.horizontal = !rotation;
+                content.pivot = Vector2.up;
+                content.anchorMin = Vector2.up;
+                content.anchorMax = Vector2.up;
             }
 
             assetName = GlobalSetting.PREFAB.Format(typeof(TGrid).Name);
@@ -213,12 +206,12 @@ namespace Astraia
         {
             var x = rotation ? col : Mathf.CeilToInt(count / row);
             var y = rotation ? Mathf.CeilToInt(count / col) : row;
-            owner.content.sizeDelta = new Vector2(x * width, y * height);
+            content.sizeDelta = new Vector2(x * width, y * height);
         }
 
         private Vector2Int GetIndex()
         {
-            var pos = owner.content.anchoredPosition;
+            var pos = content.anchoredPosition;
             var min = Mathf.Max(Mathf.FloorToInt(rotation ? pos.y / height : -pos.x / width) * colUse, 0);
             var max = Mathf.Min(min + rowUse * colUse, current) - 1;
             return new Vector2Int(min, max);
@@ -226,7 +219,7 @@ namespace Astraia
 
         private void Reload(int i)
         {
-            var grid = PoolManager.Show<TGrid>(assetPath, assetName, owner.content);
+            var grid = PoolManager.Show<TGrid>(assetPath, assetName, content);
             if (grid.transform is RectTransform rect)
             {
                 var posX = rotation ? i % col : i / row;
@@ -302,7 +295,6 @@ namespace Astraia
 
         public void Move(int index, int move)
         {
-            var content = owner.content;
             var pos = content.anchoredPosition;
             switch (move)
             {
