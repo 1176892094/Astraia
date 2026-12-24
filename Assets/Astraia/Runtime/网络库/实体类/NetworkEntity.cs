@@ -30,8 +30,6 @@ namespace Astraia.Net
 
         [SerializeField] internal uint spawnId;
 
-        [SerializeField] internal List<NetworkClient> observers = new List<NetworkClient>();
-
         internal int current;
 
         internal NetworkClient client;
@@ -41,6 +39,8 @@ namespace Astraia.Net
         internal MemoryWriter owner = new MemoryWriter();
 
         internal MemoryWriter other = new MemoryWriter();
+
+        internal List<NetworkClient> observers = new List<NetworkClient>();
 
         public bool isHost => isServer && isClient;
 
@@ -65,6 +65,7 @@ namespace Astraia.Net
                 modules[i].moduleId = i;
             }
 
+            state &= ~State.重置;
             base.Awake();
         }
 
@@ -150,6 +151,23 @@ namespace Astraia.Net
                 sceneAssets[sceneId] = gameObject;
             }
         }
+
+        [CustomEditor(typeof(NetworkEntity))]
+        internal class NetworkEntityEditor : Editor
+        {
+            public override void OnInspectorGUI()
+            {
+                serializedObject.Update();
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("state"));
+                GUI.enabled = false;
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("assetId"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("sceneId"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("spawnId"));
+                GUI.enabled = true;
+                serializedObject.ApplyModifiedProperties();
+            }
+        }
+
 #endif
 
         internal void InvokeMessage(byte moduleId, ushort function, SyncMode mode, MemoryReader reader, NetworkClient client = null)
