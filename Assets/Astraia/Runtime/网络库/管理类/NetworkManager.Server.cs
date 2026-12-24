@@ -23,9 +23,9 @@ namespace Astraia.Net
         {
             internal static readonly Dictionary<uint, NetworkEntity> spawns = new Dictionary<uint, NetworkEntity>();
             internal static readonly Dictionary<int, NetworkClient> clients = new Dictionary<int, NetworkClient>();
-            internal static readonly List<NetworkClient> copies = new List<NetworkClient>();
+            private static readonly List<NetworkClient> copies = new List<NetworkClient>();
             internal static State state = State.Failure;
-            internal static bool isLoadScene;
+            internal static bool isLoading;
             private static double sendTime;
             private static uint spawnId;
 
@@ -59,17 +59,17 @@ namespace Astraia.Net
                 spawnId = 0;
                 spawns.Clear();
                 clients.Clear();
-                isLoadScene = false;
+                isLoading = false;
             }
 
             public static void Load(string sceneName)
             {
-                if (!isLoadScene)
+                if (!isLoading)
                 {
                     EventManager.Invoke(new ServerLoadScene(sceneName));
                     if (isServer)
                     {
-                        isLoadScene = true;
+                        isLoading = true;
                         foreach (var client in clients.Values)
                         {
                             NetworkSpawner.Clear(client);
@@ -84,7 +84,7 @@ namespace Astraia.Net
 
             internal static void LoadSceneComplete(string sceneName)
             {
-                isLoadScene = false;
+                isLoading = false;
                 SpawnObjects();
                 EventManager.Invoke(new ServerSceneLoaded(sceneName));
             }
@@ -275,7 +275,7 @@ namespace Astraia.Net
                     return;
                 }
 
-                while (!isLoadScene && client.GetMessage(out var result))
+                while (!isLoading && client.GetMessage(out var result))
                 {
                     using var reader = MemoryReader.Pop(result);
                     if (reader.buffer.Count - reader.position < sizeof(ushort))
@@ -296,7 +296,7 @@ namespace Astraia.Net
                     onMessage(client, reader, pass);
                 }
 
-                if (!isLoadScene && client.Count > 0)
+                if (!isLoading && client.Count > 0)
                 {
                     Log.Warn($"无法为客户端 {id} 进行处理消息。残留消息: {client.Count}。");
                 }
@@ -325,7 +325,7 @@ namespace Astraia.Net
                     return;
                 }
 
-                var isHosted = client != null && client.clientId == 0;
+                var isHosted = client is { clientId: 0 };
                 entity.client = client;
                 entity.state = isHosted ? entity.state | NetworkEntity.State.权限 : entity.state & ~NetworkEntity.State.权限;
                 entity.state = isServer ? entity.state | NetworkEntity.State.服务器 : entity.state & ~NetworkEntity.State.服务器;

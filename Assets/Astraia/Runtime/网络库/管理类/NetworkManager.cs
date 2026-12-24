@@ -38,7 +38,7 @@ namespace Astraia.Net
         public static bool isLife => isServer || isClient;
         public static bool isServer => Server.state != State.Failure;
         public static bool isClient => Client.state != State.Failure;
-        public static bool isLoadScene => Server.isLoadScene || Client.isLoadScene;
+        public static bool isLoadScene => Server.isLoading || Client.isLoading;
         private static bool isSaloon => Instance.authority.isSaloon;
         private static bool isRemote => Instance.authority.isRemote;
         private static NetworkAuthority saloon => Instance?.authority;

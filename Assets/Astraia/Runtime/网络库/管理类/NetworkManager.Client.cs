@@ -22,11 +22,11 @@ namespace Astraia.Net
         public static partial class Client
         {
             internal static readonly Dictionary<uint, NetworkEntity> spawns = new Dictionary<uint, NetworkEntity>();
-            internal static readonly Dictionary<uint, NetworkEntity> scenes = new Dictionary<uint, NetworkEntity>();
-            internal static readonly Dictionary<uint, NetworkEntity> copies = new Dictionary<uint, NetworkEntity>();
+            private static readonly Dictionary<uint, NetworkEntity> scenes = new Dictionary<uint, NetworkEntity>();
+            private static readonly Dictionary<uint, NetworkEntity> copies = new Dictionary<uint, NetworkEntity>();
             internal static State state = State.Failure;
             internal static NetworkServer connection;
-            internal static bool isLoadScene;
+            internal static bool isLoading;
             private static double sendTime;
             internal static double pingTime;
             private static double pongTime;
@@ -54,12 +54,12 @@ namespace Astraia.Net
 
             private static void Load(string sceneName)
             {
-                if (!isLoadScene)
+                if (!isLoading)
                 {
                     EventManager.Invoke(new ClientLoadScene(sceneName));
                     if (!isServer)
                     {
-                        isLoadScene = true;
+                        isLoading = true;
                         AssetManager.LoadScene(sceneName);
                     }
                 }
@@ -67,7 +67,7 @@ namespace Astraia.Net
 
             internal static void LoadSceneComplete(string sceneName)
             {
-                isLoadScene = false;
+                isLoading = false;
                 if (isActive && !isReady)
                 {
                     connection.isReady = true;
@@ -189,7 +189,7 @@ namespace Astraia.Net
                 copies.Clear();
                 spawns.Clear();
                 scenes.Clear();
-                isLoadScene = false;
+                isLoading = false;
                 EventManager.Invoke(new ClientDisconnect(id));
             }
 
@@ -208,7 +208,7 @@ namespace Astraia.Net
                     return;
                 }
 
-                while (!isLoadScene && connection.GetMessage(out var result))
+                while (!isLoading && connection.GetMessage(out var result))
                 {
                     using var reader = MemoryReader.Pop(result);
                     if (reader.buffer.Count - reader.position < sizeof(ushort))
@@ -229,7 +229,7 @@ namespace Astraia.Net
                     onMessage(connection, reader, pass);
                 }
 
-                if (!isLoadScene && connection.Count > 0)
+                if (!isLoading && connection.Count > 0)
                 {
                     Log.Warn($"无法处理来自服务器的消息。残留消息: {connection.Count}");
                 }
