@@ -251,7 +251,7 @@ namespace Astraia.Net
 
         internal void OnNotifyAuthority()
         {
-            if ((state & State.注册) == 0 && isOwner)
+            if ((state & State.验证) == 0 && isOwner)
             {
                 foreach (var module in modules)
                 {
@@ -261,7 +261,7 @@ namespace Astraia.Net
                     }
                 }
             }
-            else if ((state & State.注册) != 0 && !isOwner)
+            else if ((state & State.验证) != 0 && !isOwner)
             {
                 foreach (var module in modules)
                 {
@@ -272,7 +272,7 @@ namespace Astraia.Net
                 }
             }
 
-            state = isOwner ? state | State.注册 : state & ~State.注册;
+            state = isOwner ? state | State.验证 : state & ~State.验证;
         }
 
         public static implicit operator uint(NetworkEntity entity)
@@ -298,9 +298,9 @@ namespace Astraia.Net
             客户端 = 1 << 2,
             活跃 = 1 << 3,
             权限 = 1 << 4,
-            注册 = 1 << 5,
+            验证 = 1 << 5,
             销毁 = 1 << 6,
-            重置 = 活跃 | 服务器 | 客户端 | 权限 | 注册 | 销毁
+            重置 = 活跃 | 服务器 | 客户端 | 权限 | 验证 | 销毁
         }
     }
 }

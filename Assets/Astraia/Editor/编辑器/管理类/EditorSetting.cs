@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
@@ -168,6 +169,39 @@ namespace Astraia
                 var field = SirenixEditorFields.Vector4Field(label, new Vector4(value.x, value.y, value.x.value, value.y.value));
                 ValueEntry.SmartValue = new Position(field.x, field.y);
                 GUILayout.EndHorizontal();
+            }
+        }
+
+        public class StateMachineProcessor : OdinAttributeProcessor<StateMachine>
+        {
+            public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
+            {
+                if (member is FieldInfo && member.Name == "other")
+                {
+                    attributes.Add(new ShowInInspectorAttribute());
+                }
+            }
+        }
+
+        public class BlackboardProcessor<T> : OdinAttributeProcessor<Blackboard<T>>
+        {
+            public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
+            {
+                if (member is FieldInfo && member.Name == "storages")
+                {
+                    attributes.Add(new ShowInInspectorAttribute());
+                }
+            }
+        }
+
+        public class BlackboardProcessor<TKey, TValue> : OdinAttributeProcessor<Blackboard<TKey>.Storage<TValue>>
+        {
+            public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
+            {
+                if (member is FieldInfo && member.Name == "items")
+                {
+                    attributes.Add(new ShowInInspectorAttribute());
+                }
             }
         }
 #else
