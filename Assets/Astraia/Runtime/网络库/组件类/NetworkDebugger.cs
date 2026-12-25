@@ -18,24 +18,24 @@ namespace Astraia.Net
 {
     internal partial class NetworkDebugger : Debugger
     {
-        private static readonly Dictionary<Window, IWindow> Windows = new Dictionary<Window, IWindow>();
-        private static readonly Dictionary<LogType, Log> Logs = new Dictionary<LogType, Log>();
-        private static readonly List<LogData> Infos = new List<LogData>();
-        private static Font Font;
-        private static Rect Rect;
-        private static Vector2 Size;
-        private static Vector2 ScreenView;
-        private static Vector2 SecondView;
+        private readonly Dictionary<Window, IWindow> Windows = new Dictionary<Window, IWindow>();
+        private readonly Dictionary<LogType, Log> Logs = new Dictionary<LogType, Log>();
+        private readonly List<LogData> Infos = new List<LogData>();
+        private Font Font;
+        private Rect Rect;
+        private Vector2 Size;
+        private Vector2 ScreenView;
+        private Vector2 SecondView;
 
         private float fpsText;
         private float fpsTime;
         private Color fpsData = Color.white;
         private Window button = Window.控制台;
 
-        private static float Rate => Screen.width / Size.x + Screen.height / Size.y;
-        private static float ScreenX => Screen.width / Rate;
-        private static float ScreenY => Screen.height / Rate;
-        private static Matrix4x4 Matrix => Matrix4x4.Scale(new Vector3(Rate, Rate, 1));
+        private float Rate => Screen.width / Size.x + Screen.height / Size.y;
+        private float ScreenX => Screen.width / Rate;
+        private float ScreenY => Screen.height / Rate;
+        private Matrix4x4 Matrix => Matrix4x4.Scale(new Vector3(Rate, Rate, 1));
 
         protected override void Awake()
         {
@@ -51,6 +51,11 @@ namespace Astraia.Net
                 }
             }
 
+            Logs[LogType.Log] = new Log(Color.white);
+            Logs[LogType.Error] = new Log(Color.red);
+            Logs[LogType.Assert] = new Log(Color.green);
+            Logs[LogType.Warning] = new Log(Color.yellow);
+            Logs[LogType.Exception] = new Log(Color.magenta);
             Rect = new Rect(0, 0, 100, 60);
             Size = new Vector2(2560, 1440);
             Font = Resources.Load<Font>("Sarasa Mono SC");
@@ -142,7 +147,7 @@ namespace Astraia.Net
 
             GUILayout.EndHorizontal();
             GUI.contentColor = Color.white;
-            Windows[button].Execute(button != copied);
+            Windows[button].Execute(this, button != copied);
         }
 
         private void LogReceive(string message, string stackTrace, LogType index)
@@ -218,7 +223,7 @@ namespace Astraia.Net
 
         private interface IWindow
         {
-            void Execute(bool modified);
+            void Execute(NetworkDebugger debugger, bool modified);
         }
 
         [Serializable]
@@ -258,8 +263,8 @@ namespace Astraia.Net
 
     internal abstract class Debugger : Singleton<Debugger>
     {
-        protected static readonly PoolData Send = new PoolData();
-        protected static readonly PoolData Data = new PoolData();
+        protected readonly PoolData Send = new PoolData();
+        protected readonly PoolData Data = new PoolData();
 
         private void Start()
         {
@@ -282,28 +287,28 @@ namespace Astraia.Net
             Data.RebuildInternal();
         }
 
-        protected static void Reload()
+        protected void Reload()
         {
             Send.DisposeInternal();
             Data.DisposeInternal();
         }
 
-        private static void OnClientSend(ArraySegment<byte> segment)
+        private void OnClientSend(ArraySegment<byte> segment)
         {
             Send.client.Add(segment.Count);
         }
 
-        private static void OnClientReceive(ArraySegment<byte> segment, int pass)
+        private void OnClientReceive(ArraySegment<byte> segment, int pass)
         {
             Data.client.Add(segment.Count);
         }
 
-        private static void OnServerSend(int clientId, ArraySegment<byte> segment)
+        private void OnServerSend(int clientId, ArraySegment<byte> segment)
         {
             Send.server.Add(segment.Count);
         }
 
-        private static void OnServerReceive(int clientId, ArraySegment<byte> segment, int pass)
+        private void OnServerReceive(int clientId, ArraySegment<byte> segment, int pass)
         {
             Data.server.Add(segment.Count);
         }

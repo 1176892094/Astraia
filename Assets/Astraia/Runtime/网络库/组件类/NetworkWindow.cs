@@ -23,21 +23,12 @@ namespace Astraia.Net
         {
             private int index = -1;
 
-            public 控制台()
-            {
-                Logs[LogType.Log] = new Log(Color.white);
-                Logs[LogType.Error] = new Log(Color.red);
-                Logs[LogType.Assert] = new Log(Color.green);
-                Logs[LogType.Warning] = new Log(Color.yellow);
-                Logs[LogType.Exception] = new Log(Color.magenta);
-            }
-
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
                 GUILayout.BeginHorizontal();
-                foreach (var key in Logs.Keys)
+                foreach (var key in debugger.Logs.Keys)
                 {
-                    var value = Logs[key];
+                    var value = debugger.Logs[key];
                     GUI.contentColor = value.State ? Color.white : Color.gray;
                     if (GUILayout.Button("{0} [{1}]".Format(key, value.Count), GUILayout.Height(30)))
                     {
@@ -47,14 +38,14 @@ namespace Astraia.Net
 
                 GUILayout.EndHorizontal();
 
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box", GUILayout.Height(ScreenY * 0.4f));
-                for (var i = 0; i < Infos.Count; i++)
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box", GUILayout.Height(debugger.ScreenY * 0.4f));
+                for (var i = 0; i < debugger.Infos.Count; i++)
                 {
-                    if (Logs.TryGetValue(Infos[i], out var data) && data.State)
+                    if (debugger.Logs.TryGetValue(debugger.Infos[i], out var data) && data.State)
                     {
                         GUILayout.BeginHorizontal();
                         GUI.contentColor = data.Color;
-                        if (GUILayout.Toggle(index == i, Infos[i].ToString(), GUILayout.Height(20)))
+                        if (GUILayout.Toggle(index == i, debugger.Infos[i].ToString(), GUILayout.Height(20)))
                         {
                             index = i;
                         }
@@ -66,10 +57,10 @@ namespace Astraia.Net
 
                 GUILayout.EndScrollView();
 
-                SecondView = GUILayout.BeginScrollView(SecondView, "Box");
+                debugger.SecondView = GUILayout.BeginScrollView(debugger.SecondView, "Box");
                 if (index != -1)
                 {
-                    GUILayout.Label(Infos[index].GetString());
+                    GUILayout.Label(debugger.Infos[index].GetString());
                 }
 
                 GUILayout.EndScrollView();
@@ -79,9 +70,9 @@ namespace Astraia.Net
         [Serializable]
         private class 引用池 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 var poolData = typeof(HeapManager).GetValue<Dictionary<Type, IPool>>("poolData");
                 Repaint(poolData.Values, "未使用\t使用中\t使用次数\t释放次数");
                 GUILayout.EndScrollView();
@@ -91,9 +82,9 @@ namespace Astraia.Net
         [Serializable]
         private class 对象池 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 if (PoolManager.Instance)
                 {
                     var poolData = PoolManager.Instance.GetValue<Dictionary<string, IPool>>("poolData");
@@ -103,7 +94,7 @@ namespace Astraia.Net
                 {
                     Repaint(Array.Empty<IPool>(), "未激活\t激活中\t出队次数\t入队次数");
                 }
-               
+
                 GUILayout.EndScrollView();
             }
         }
@@ -111,9 +102,9 @@ namespace Astraia.Net
         [Serializable]
         private class 事件 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 var poolData = typeof(EventManager).GetValue<Dictionary<Type, IPool>>("poolData");
                 Repaint(poolData.Values, "触发数\t事件数\t添加次数\t移除次数");
                 GUILayout.EndScrollView();
@@ -129,34 +120,34 @@ namespace Astraia.Net
             private string clientData;
             private string serverData;
 
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
                 GUILayout.BeginHorizontal();
                 var ping = (int)Math.Min(NetworkManager.Client.pingTime * 1000, 999);
                 var peer = NetworkManager.current != null ? NetworkManager.current.address : "127.0.0.1";
                 var port = NetworkManager.current != null ? NetworkManager.current.port : 20974;
-                GUILayout.Label("{0} : {1}".Format(peer, port), "Button", GUILayout.Width((ScreenX - 20) / 2), GUILayout.Height(30));
+                GUILayout.Label("{0} : {1}".Format(peer, port), "Button", GUILayout.Width((debugger.ScreenX - 20) / 2), GUILayout.Height(30));
                 GUILayout.Label(NetworkManager.isClient ? "Ping: {0} ms".Format(ping) : "Ping: 0 ms", "Button", GUILayout.Height(30));
                 GUILayout.EndHorizontal();
 
                 if (waitTime < Time.realtimeSinceStartup)
                 {
                     waitTime = Time.realtimeSinceStartup + 1;
-                    clientSend = Send.client.ToString();
-                    serverSend = Send.server.ToString();
-                    clientData = Data.client.ToString();
-                    serverData = Data.server.ToString();
-                    Reload();
+                    clientSend = debugger.Send.client.ToString();
+                    serverSend = debugger.Send.server.ToString();
+                    clientData = debugger.Data.client.ToString();
+                    serverData = debugger.Data.server.ToString();
+                    debugger.Reload();
                 }
 
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 GUILayout.BeginVertical("Box");
                 GUILayout.Label("Astraia.Net".Min(50) + "每秒数量\t每秒大小\t累计数量\t累计大小", GUILayout.Height(20));
                 GUILayout.Label("NetworkSend".Min(50) + (NetworkManager.isServer ? serverSend : clientSend), GUILayout.Height(20));
                 GUILayout.Label("NetworkData".Min(50) + (NetworkManager.isServer ? serverData : clientData), GUILayout.Height(20));
                 GUILayout.EndVertical();
-                Repaint(Send.Values, "每秒发送\t每秒发送\t累计发送\t累计发送");
-                Repaint(Data.Values, "每秒接收\t每秒接收\t累计接收\t累计接收");
+                Repaint(debugger.Send.Values, "每秒发送\t每秒发送\t累计发送\t累计发送");
+                Repaint(debugger.Data.Values, "每秒接收\t每秒接收\t累计接收\t累计接收");
                 GUILayout.EndScrollView();
 
                 GUILayout.BeginHorizontal();
@@ -246,7 +237,7 @@ namespace Astraia.Net
                 }
             }
 
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
                 if (modified)
                 {
@@ -255,7 +246,7 @@ namespace Astraia.Net
                 }
 
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("场景对象 [{0}]".Format(transforms.Count), "Button", GUILayout.Width((ScreenX - 20) / 2), GUILayout.Height(30));
+                GUILayout.Label("场景对象 [{0}]".Format(transforms.Count), "Button", GUILayout.Width((debugger.ScreenX - 20) / 2), GUILayout.Height(30));
                 if (GUILayout.Button("刷新", GUILayout.Height(30)))
                 {
                     UpdateTransform();
@@ -265,11 +256,11 @@ namespace Astraia.Net
                 GUILayout.EndHorizontal();
 
                 GUILayout.BeginHorizontal();
-                GUILayout.BeginVertical("Box", GUILayout.Width((ScreenX - 20) / 2));
-                ShowTransform();
+                GUILayout.BeginVertical("Box", GUILayout.Width((debugger.ScreenX - 20) / 2));
+                ShowTransform(debugger);
                 GUILayout.EndVertical();
                 GUILayout.BeginVertical("Box");
-                ShowComponent();
+                ShowComponent(debugger);
                 GUILayout.EndVertical();
                 GUILayout.EndHorizontal();
             }
@@ -312,13 +303,13 @@ namespace Astraia.Net
                 cachedInput = false;
             }
 
-            private void ShowTransform()
+            private void ShowTransform(NetworkDebugger debugger)
             {
                 GUILayout.BeginHorizontal();
                 transformName = GUILayout.TextField(transformName, GUILayout.Height(25));
                 GUILayout.EndHorizontal();
 
-                ScreenView = GUILayout.BeginScrollView(ScreenView);
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView);
                 for (var i = 0; i < transforms.Count; i++)
                 {
                     var obj = transforms[i].gameObject;
@@ -352,7 +343,7 @@ namespace Astraia.Net
                 GUILayout.EndScrollView();
             }
 
-            private void ShowComponent()
+            private void ShowComponent(NetworkDebugger debugger)
             {
                 if (transformIndex != -1)
                 {
@@ -392,7 +383,7 @@ namespace Astraia.Net
                     GUILayout.EndHorizontal();
                 }
 
-                SecondView = GUILayout.BeginScrollView(SecondView);
+                debugger.SecondView = GUILayout.BeginScrollView(debugger.SecondView);
 
                 if (transformIndex != -1)
                 {
@@ -449,9 +440,9 @@ namespace Astraia.Net
             private readonly Dictionary<int, long> minMemory = new Dictionary<int, long>();
             private readonly Dictionary<int, long> maxMemory = new Dictionary<int, long>();
 
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 GUILayout.BeginVertical();
                 DrawLabel(00, "程序分配的内存", Profiler.GetTotalReservedMemoryLong());
                 DrawLabel(01, "正在使用的内存", Profiler.GetTotalAllocatedMemoryLong());
@@ -507,9 +498,9 @@ namespace Astraia.Net
         [Serializable]
         private class 时间 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 GUILayout.BeginVertical();
 
                 GUILayout.Label("当前日期:".Min(20) + DateTime.Now.ToString("yyyy-MM-dd hh:mm:ss"));
@@ -576,9 +567,9 @@ namespace Astraia.Net
         [Serializable]
         private class 系统 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 GUILayout.Label("设备标识: ".Min(20) + SystemInfo.deviceUniqueIdentifier);
                 GUILayout.Label("操作系统: ".Min(20) + SystemInfo.operatingSystem);
                 GUILayout.Label("设备模式: ".Min(20) + SystemInfo.deviceModel);
@@ -599,22 +590,22 @@ namespace Astraia.Net
 
                 if (GUILayout.Button("0.5x", GUILayout.Height(30)))
                 {
-                    Size = new Vector2(3200, 1800);
+                    debugger.Size = new Vector2(3200, 1800);
                 }
 
                 if (GUILayout.Button("1.0x", GUILayout.Height(30)))
                 {
-                    Size = new Vector2(2560, 1440);
+                    debugger.Size = new Vector2(2560, 1440);
                 }
 
                 if (GUILayout.Button("1.5x", GUILayout.Height(30)))
                 {
-                    Size = new Vector2(1920, 1080);
+                    debugger.Size = new Vector2(1920, 1080);
                 }
 
                 if (GUILayout.Button("2.0x", GUILayout.Height(30)))
                 {
-                    Size = new Vector2(1280, 720);
+                    debugger.Size = new Vector2(1280, 720);
                 }
 
                 GUILayout.EndHorizontal();
@@ -624,9 +615,9 @@ namespace Astraia.Net
         [Serializable]
         private class 程序 : IWindow
         {
-            public void Execute(bool modified)
+            public void Execute(NetworkDebugger debugger, bool modified)
             {
-                ScreenView = GUILayout.BeginScrollView(ScreenView, "Box");
+                debugger.ScreenView = GUILayout.BeginScrollView(debugger.ScreenView, "Box");
                 GUILayout.Label("设备分辨率: ".Min(20) + Screen.currentResolution);
                 GUILayout.Label("程序分辨率: ".Min(20) + "{0} x {1}".Format(Screen.width, Screen.height));
                 GUILayout.Label("屏幕模式: ".Min(20) + Screen.fullScreenMode);
@@ -653,7 +644,7 @@ namespace Astraia.Net
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("重置位置", GUILayout.Height(30)))
                 {
-                    Rect.position = Vector2.zero;
+                    debugger.Rect.position = Vector2.zero;
                 }
 
                 if (GUILayout.Button("退出游戏", GUILayout.Height(30)))
