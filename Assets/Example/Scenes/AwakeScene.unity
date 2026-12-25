@@ -1648,31 +1648,25 @@ MonoBehaviour:
   roomData: 
   roomName: 
   roomMode: 0
-  connection:
-    rid: 7229393481198993609
-  management:
-    rid: 7229393481198993610
-  collection:
-    rid: 7229393481198993611
-  clientSpawns: []
-  clientScenes: []
-  serverSpawns: []
-  serverClients: []
+  transports:
+  - rid: 4679672693851422720
+  - rid: 4679672693851422721
+  - rid: 4679672693851422722
   references:
     version: 2
     RefIds:
-    - rid: 7229393481198993609
+    - rid: 4679672693851422720
       type: {class: NetworkTransport, ns: Astraia, asm: Astraia}
       data:
         address: localhost
         port: 20974
-    - rid: 7229393481198993610
+    - rid: 4679672693851422721
+      type: {class: NetworkTransport, ns: Astraia, asm: Astraia}
+      data:
+        address: localhost
+        port: 20974
+    - rid: 4679672693851422722
       type: {class: NetworkAuthority, ns: Astraia, asm: Astraia}
-      data:
-        address: localhost
-        port: 20974
-    - rid: 7229393481198993611
-      type: {class: NetworkTransport, ns: Astraia, asm: Astraia}
       data:
         address: localhost
         port: 20974
@@ -1688,6 +1682,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b50ca4aa08740b0b96ae89254aff89f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Astraia.Net::Astraia.Net.NetworkDebugger
+  font: {fileID: 12800000, guid: 7098b6de5b3fd4427a6cbb93e1ccfd35, type: 3}
 --- !u!1 &1296220212
 GameObject:
   m_ObjectHideFlags: 0
