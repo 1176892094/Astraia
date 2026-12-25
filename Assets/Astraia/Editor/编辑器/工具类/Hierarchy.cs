@@ -21,11 +21,8 @@ namespace Astraia
         private static readonly HashSet<EntityId> windows = new HashSet<EntityId>();
         private static readonly List<Object> items = new List<Object>();
         private static bool pressed;
-#if UNITY_6000_4_OR_NEWER
+
         public static void OnGUI(EntityId id, Rect rect)
-#else
-        public static void OnGUI(int id, Rect rect)
-#endif
         {
             var target = (GameObject)EditorUtility.EntityIdToObject(id);
             if (EditorAction.isLayout)

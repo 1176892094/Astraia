@@ -69,11 +69,7 @@ namespace Astraia
             icons["StreamingAssets"] = "Resources";
         }
 
-#if UNITY_6000_4_OR_NEWER
         public static void OnGUI(EntityId id, Rect rect)
-#else
-        public static void OnGUI(int id, Rect rect)
-#endif
         {
             if (!EditorAction.isRepaint)
             {

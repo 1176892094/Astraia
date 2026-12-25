@@ -96,12 +96,7 @@ namespace Astraia.Net
                     NetworkObserver.Instance.Clear();
                 }
 
-#if UNITY_6000_4_OR_NEWER
-                var entities = FindObjectsByType<NetworkEntity>();
-#else
-                var entities = FindObjectsByType<NetworkEntity>(FindObjectsSortMode.None);
-#endif
-                foreach (var entity in entities)
+                foreach (var entity in FindObjectsByType<NetworkEntity>())
                 {
                     if (entity.sceneId != 0 && entity.spawnId == 0)
                     {
@@ -421,7 +416,7 @@ namespace Astraia.Net
                                     }
                                 }
                             }
-                            
+
                             // TODO: client.Send(new SnapshotMessage(Time.frameCount));
                         }
 
