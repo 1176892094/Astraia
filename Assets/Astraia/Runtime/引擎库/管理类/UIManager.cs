@@ -15,10 +15,11 @@ using UnityEngine;
 
 namespace Astraia
 {
+    [Serializable]
     public sealed class UIManager : Singleton<UIManager>, IDontDestroy
     {
-        private readonly Dictionary<int, UIStack> stackData = new Dictionary<int, UIStack>();
-        private readonly Dictionary<int, UIPanel> panelData = new Dictionary<int, UIPanel>();
+        [SerializeField] private Dictionary<int, UIStack> stackData = new Dictionary<int, UIStack>();
+        [SerializeField] private Dictionary<int, UIPanel> panelData = new Dictionary<int, UIPanel>();
 
         protected override void Awake()
         {
@@ -233,9 +234,9 @@ namespace Astraia
         [Serializable]
         private sealed class UIStack
         {
-            public List<UIPanel> panels = new List<UIPanel>();
             public UIPanel current;
             public UIPanel reverse;
+            public List<UIPanel> panels = new List<UIPanel>();
 
             public void Push(UIPanel panel)
             {

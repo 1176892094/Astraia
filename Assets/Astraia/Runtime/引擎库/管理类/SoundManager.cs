@@ -9,11 +9,13 @@
 // # Description: This is an automatically generated comment.
 // *********************************************************************************
 
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Astraia
 {
+    [Serializable]
     public sealed class SoundManager : Singleton<SoundManager>, IDontDestroy
     {
         [SerializeField] private AudioSource musicMain;
