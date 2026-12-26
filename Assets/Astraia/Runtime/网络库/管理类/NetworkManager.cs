@@ -16,6 +16,7 @@ namespace Astraia.Net
 {
     public sealed partial class NetworkManager : Singleton<NetworkManager>, IDontDestroy
     {
+        public int version = 100;
         public int sendRate = 30;
         public int maxPlayer = 100;
         public string roomGuid;
@@ -271,6 +272,7 @@ namespace Astraia.Net
 
         private static void ApplySaloon()
         {
+            saloon.version = Instance.version;
             saloon.roomName = Instance.roomName;
             saloon.roomData = Instance.roomData;
             saloon.roomGuid = Instance.roomGuid;

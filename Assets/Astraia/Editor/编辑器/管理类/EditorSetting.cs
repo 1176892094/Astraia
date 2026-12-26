@@ -183,7 +183,7 @@ namespace Astraia
             }
         }
 
-        public class BlackboardProcessor<T> : OdinAttributeProcessor<Blackboard<T>>
+        public class BlackboardProcessor : OdinAttributeProcessor<Blackboard>
         {
             public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
             {
@@ -194,7 +194,7 @@ namespace Astraia
             }
         }
 
-        public class BlackboardProcessor<TKey, TValue> : OdinAttributeProcessor<Blackboard<TKey>.Storage<TValue>>
+        public class BlackboardProcessor<T> : OdinAttributeProcessor<Blackboard.Storage<T>>
         {
             public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
             {

@@ -209,12 +209,12 @@ namespace Astraia
                 item.Remove("ShaderInclude Icon");
             }
 
-            item.Sort(Compare);
+            item.Sort(Comparison);
             items[guid] = item;
             return item;
         }
 
-        private static int Compare(string a, string b)
+        private static int Comparison(string a, string b)
         {
             var ia = sorts.IndexOf(a);
             var ib = sorts.IndexOf(b);

@@ -13,6 +13,7 @@ using UnityEngine;
 
 namespace Astraia
 {
+    [DefaultExecutionOrder(-20)]
     public class Entity : Export
     {
         protected override void Awake()

@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace Astraia
 {
-    [DefaultExecutionOrder(-100)]
+    [DefaultExecutionOrder(-50)]
     public class GlobalManager : Singleton<GlobalManager>, IDontDestroy
     {
         private void Start()

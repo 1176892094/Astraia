@@ -17,7 +17,7 @@ using UnityEngine.Profiling;
 
 namespace Astraia.Net
 {
-    [DefaultExecutionOrder(-10)]
+    [DefaultExecutionOrder(-30)]
     internal sealed class NetworkDebugger : Debugger
     {
         private readonly Dictionary<LogType, LogNode> nodes = new Dictionary<LogType, LogNode>();
