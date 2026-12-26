@@ -16,6 +16,7 @@ using UnityEditor;
 using UnityEditor.Callbacks;
 using UnityEngine;
 #if ODIN_INSPECTOR
+using Sirenix.OdinInspector;
 using Sirenix.Utilities.Editor;
 using Sirenix.OdinInspector.Editor;
 #endif
@@ -171,12 +172,31 @@ namespace Astraia
                 GUILayout.EndHorizontal();
             }
         }
-
-        public class StateMachineProcessor : OdinAttributeProcessor<StateMachine>
+        public class SpatialHashProcessor<T> : OdinAttributeProcessor<SpatialHash<T>>
         {
+            public override void ProcessSelfAttributes(InspectorProperty property, List<Attribute> attributes)
+            {
+                attributes.Add(new HideLabelAttribute());
+            }
+
             public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
             {
-                if (member is FieldInfo && member.Name == "other")
+                if (member is FieldInfo && member.Name is "buckets")
+                {
+                    attributes.Add(new ShowInInspectorAttribute());
+                }
+            }
+        }
+        public class StateMachineProcessor : OdinAttributeProcessor<StateMachine>
+        {
+            public override void ProcessSelfAttributes(InspectorProperty property, List<Attribute> attributes)
+            {
+                attributes.Add(new HideLabelAttribute());
+            }
+
+            public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
+            {
+                if (member is FieldInfo && member.Name is "state" or "other")
                 {
                     attributes.Add(new ShowInInspectorAttribute());
                 }
@@ -185,6 +205,11 @@ namespace Astraia
 
         public class BlackboardProcessor : OdinAttributeProcessor<Blackboard>
         {
+            public override void ProcessSelfAttributes(InspectorProperty property, List<Attribute> attributes)
+            {
+                attributes.Add(new HideLabelAttribute());
+            }
+
             public override void ProcessChildMemberAttributes(InspectorProperty parentProperty, MemberInfo member, List<Attribute> attributes)
             {
                 if (member is FieldInfo && member.Name == "storages")
