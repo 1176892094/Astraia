@@ -936,12 +936,12 @@ namespace Astraia.Net
             data.DisposeInternal();
         }
 
-        private void OnClientSend(ArraySegment<byte> segment)
+        private void OnClientSend(int serverId, ArraySegment<byte> segment)
         {
             send.client.Add(segment.Count);
         }
 
-        private void OnClientReceive(ArraySegment<byte> segment, int pass)
+        private void OnClientReceive(int serverId, ArraySegment<byte> segment, int pass)
         {
             data.client.Add(segment.Count);
         }

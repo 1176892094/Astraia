@@ -193,7 +193,7 @@ namespace Astraia.Net
                 EventManager.Invoke(new ClientDisconnect(id));
             }
 
-            internal static void Receive(ArraySegment<byte> segment, int pass)
+            internal static void Receive(int id, ArraySegment<byte> segment, int pass)
             {
                 if (connection == null)
                 {
@@ -203,7 +203,7 @@ namespace Astraia.Net
 
                 if (!connection.AddBatch(segment))
                 {
-                    Log.Warn("无法处理来自服务器的消息。");
+                    Log.Warn($"无法处理来自服务器 {id} 的消息。");
                     connection.Disconnect();
                     return;
                 }
@@ -213,7 +213,7 @@ namespace Astraia.Net
                     using var reader = MemoryReader.Pop(result);
                     if (reader.buffer.Count - reader.position < sizeof(ushort))
                     {
-                        Log.Warn("无法处理来自服务器的消息。没有头部。");
+                        Log.Warn($"无法处理来自服务器 {id} 的消息。没有头部。");
                         connection.Disconnect();
                         return;
                     }
@@ -221,7 +221,7 @@ namespace Astraia.Net
                     var message = reader.ReadUInt16();
                     if (!NetworkMessage.GetValueByClient(message, out var onMessage))
                     {
-                        Log.Warn($"无法处理来自服务器的消息。未知的消息{message}");
+                        Log.Warn($"无法处理来自服务器 {id} 的消息。未知的消息{message}");
                         connection.Disconnect();
                         return;
                     }
@@ -231,7 +231,7 @@ namespace Astraia.Net
 
                 if (!isLoading && connection.Count > 0)
                 {
-                    Log.Warn($"无法处理来自服务器的消息。残留消息: {connection.Count}");
+                    Log.Warn($"无法处理来自服务器 {id} 的消息。残留消息: {connection.Count}");
                 }
             }
         }

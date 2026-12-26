@@ -35,7 +35,7 @@ namespace Astraia.Net
                 using var copied = MemoryWriter.Pop();
                 if (writer.GetBatch(copied))
                 {
-                    NetworkManager.Client.Receive(copied, pass);
+                    NetworkManager.Client.Receive(clientId, copied, pass);
                 }
             }
         }

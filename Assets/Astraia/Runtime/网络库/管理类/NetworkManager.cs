@@ -203,7 +203,7 @@ namespace Astraia.Net
                 return;
             }
 
-            saloon.Stop();
+            saloon.Stop(0);
         }
 
         public static void UpdateRoom()
