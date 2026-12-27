@@ -57,7 +57,7 @@ MonoBehaviour:
   - {fileID: 8449695024802945919}
   AssetOptions: 256
   IgnoreAssets:
-  - {fileID: 0}
+  - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
   SceneAssets:
   - {fileID: 102900000, guid: cf8d1b98809204add8bc69863ece5491, type: 3}
   - {fileID: 102900000, guid: 72f972b45ddfd40368d91c06eddeedc2, type: 3}
