@@ -135,7 +135,6 @@ namespace Astraia.Net
             {
                 client.isReady = true;
                 client.Send(new ReadyMessage());
-                EventManager.Invoke(new ServerReady(client));
 
                 foreach (var entity in spawns.Values)
                 {
@@ -148,6 +147,8 @@ namespace Astraia.Net
                         NetworkSpawner.Add(entity, client);
                     }
                 }
+
+                EventManager.Invoke(new ServerReady(client));
             }
 
             private static void EntityMessage(NetworkClient client, EntityMessage message)
