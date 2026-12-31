@@ -93,13 +93,27 @@ namespace Astraia
             }
         }
 
-        [MenuItem("Tools/Astraia/框架配置窗口 _F1", priority = 2)]
+        [MenuItem("Tools/Astraia/框架配置窗口 _F1", priority = 1)]
         public static void ShowWindow()
         {
             var window = GetWindow<EditorSetting>();
             window.position = GetEditorWindow(1000, 600);
             window.minSize = new Vector2(600, 400);
             window.Show();
+        }
+
+        [MenuItem("Tools/Astraia/游戏窗口截图 %F1", priority = 2)]
+        private static void Capture()
+        {
+            var path = EditorUtility.SaveFilePanel("保存游戏截图", Application.dataPath, $"Screenshot_{DateTime.Now:yyyyMMdd_HHmmss}", "png");
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
+
+            ScreenCapture.CaptureScreenshot(path);
+            AssetDatabase.Refresh();
+            Debug.Log($"截图已保存：{path}");
         }
 
         private static Rect GetEditorWindow(float width, float height)
@@ -172,6 +186,7 @@ namespace Astraia
                 GUILayout.EndHorizontal();
             }
         }
+
         public class SpatialHashProcessor<T> : OdinAttributeProcessor<SpatialHash<T>>
         {
             public override void ProcessSelfAttributes(InspectorProperty property, List<Attribute> attributes)
@@ -187,6 +202,7 @@ namespace Astraia
                 }
             }
         }
+
         public class StateMachineProcessor : OdinAttributeProcessor<StateMachine>
         {
             public override void ProcessSelfAttributes(InspectorProperty property, List<Attribute> attributes)
